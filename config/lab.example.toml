@@ -1,0 +1,51 @@
+# Copy this file to config/lab.toml and edit. lab.toml is gitignored and should
+# stay local. No secrets belong in this file. Token files live outside the repo.
+
+db_path = "data/bk.duckdb"
+
+# Which public adapters snapshot which leagues (see src/bk_lab/ingest/*.py).
+[snapshot]
+pinnacle   = ["nba", "ncaab", "nhl", "liiga", "nbb", "epl", "ucl"]
+kalshi     = ["nba", "ncaab", "nhl"]
+polymarket = ["nba", "nhl", "epl"]
+espn       = ["nba", "ncaab", "nhl", "epl", "ucl"]
+
+[sizing]
+# Placeholder notional bankroll and unit band. Set numbers that match your own
+# research constraints. These are not anyone's account balance.
+bankroll = 1000.0
+kelly_fraction = 0.25
+min_stake = 5.0
+max_stake = 10.0
+
+[scan]
+min_edge = 0.02
+max_alerts_per_day = 5
+max_book_age_min = 20
+require_quality = ["sharp", "exchange"]
+max_decimal = 3.0
+target_books = ["retail"]
+
+[retail]
+book = "retail"
+# ESPN display-odds providers to ingest (normalised name -> odds_snapshots.book).
+# The public default matches the bundled sample fixture only.
+espn_provider_map = { examplebook = "retail" }
+
+[books.retail_inbox]
+adapter = "file_inbox"
+book = "retail"
+inbox = "data/inbox/retail"
+
+[books.sample]
+adapter = "sample"
+book = "retail"
+enabled = false
+
+[feed]
+# Point this at your own feed endpoint if you have one. Leave dry_run true until
+# you are ready. The token file must already exist, mode 600; the lab will not create it.
+endpoint = "https://example.com/api/lab"
+token_file = "~/.config/bk-lab/lab-token.txt"
+dry_run = true
+emit_clv_kind = false

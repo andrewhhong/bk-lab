@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- bk-lab injuries job. NOT installed automatically; see scripts/README.md. -->
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>io.bk-lab.injuries</string>
+  <key>ProgramArguments</key>
+  <array><string>/bin/bash</string><string>__REPO__/scripts/injuries.sh</string></array>
+  <key>StartInterval</key><integer>900</integer>
+  <key>LowPriorityIO</key><true/>
+  <key>Nice</key><integer>10</integer>
+  <key>StandardErrorPath</key><string>__REPO__/data/logs/launchd-injuries.err</string>
+</dict>
+</plist>

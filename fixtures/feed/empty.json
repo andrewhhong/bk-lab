@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-02T23:05:00Z",
+  "suggestions": [],
+  "boosts": [],
+  "injuries": [],
+  "clv": [],
+  "notes": [
+    {
+      "id": "note-clv-metric",
+      "title": "CLV vs sharp close is the scorecard",
+      "verdict": "keep",
+      "summary": "Backtest on 73k soccer retail prices: realized ROI tracked CLV about 1:1. All strategies are judged by CLV, not short-run P&L.",
+      "date": "2026-12-02"
+    }
+  ]
+}

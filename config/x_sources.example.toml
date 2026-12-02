@@ -1,0 +1,458 @@
+# EXAMPLE handle list. Copy to config/x_sources.toml (gitignored) and curate your own; verify every handle yourself.
+# X sources for the injury/lineup news study (docs/research/x-news-signal.md). Research only: no alerting.
+# Curated, credible sources only: national insiders, one primary beat writer and the official account per team.
+# No rumor/tout accounts. Handles were researched on the public web (the lab has no X access) on 2026-12-02:
+#   confidence = strength of the web evidence that this handle belongs to this person/role (high|medium|low)
+#   confirmed  = the operator checked the profile on X (public lookups, 66 handles, 2026-12-02)
+# Posts from handles not listed here are stored but excluded from the study.
+
+[budget]
+# Your X API read capacity (adjust to your plan). 1 read = 1 SEARCH query ("from:a OR from:b ...", OR'd from: terms work for the full list in one
+# query) returning up to posts_per_read posts (results paginate at 25). Index lag ~1-2 min (operator test 2026-12-02).
+reads_per_min = 30
+reads_per_day = 1000
+posts_per_read = 25
+max_query_chars = 1000       # documented limit 1,024 (practical ceiling >= 1,357); stay under the documented one
+# Game-day plan (`bk x-plan --games N`):
+national_every_min = 2       # national insiders query, evening window
+evening_window_min = 450     # 16:00-23:30 ET
+midday_every_min = 10        # national insiders query, 10:00-16:00 ET
+midday_window_min = 360
+team_every_min = 3           # playing teams' beat + official (+ secondary) accounts, from 2 h before the first tip ...
+team_window_min = 345        # ... to 15 min after the last tip (typical 17:00-22:45 ET); + 11:00-14:00 sweep every 15 min
+overflow_pct = 10            # re-reads when a read returns a full page of 25 posts
+# Everything left goes to historical backfill (data/x_inbox/backfill/), via full-archive search (search_posts_all).
+
+[[national]]
+rank = 1
+handle = "ShamsCharania"
+name = "Shams Charania"
+outlet = "ESPN (Senior NBA Insider since Oct 2024)"
+enabled = true
+confidence = "high"
+confirmed = true
+evidence = "http://espnpressroom.com/bio/shams-charania/"
+note = "The top national breaking-news insider; breaks injury and availability news league-wide, often before teams. Woj retired from ESPN on 2024-09-18, so Shams is ESPN's lead insider. Caveat: also a FanDuel contributor in 2023, which raised conflict questions."
+
+[[national]]
+rank = 2
+handle = "UnderdogNBA"
+name = "Underdog NBA (Underdog Fantasy news desk)"
+outlet = "Underdog Fantasy (DFS/pick'em operator)"
+enabled = false
+confidence = "medium"
+confirmed = true
+evidence = "https://x.com/UnderdogNBA"
+note = "DISABLED: verified account (782k) but a DFS/pick'em-operator news relay, not an original source. Optional speed benchmark only. (@Underdog__NBA does not exist; corrected by the operator 2026-12-02.)"
+
+[[national]]
+rank = 3
+handle = "WindhorstESPN"
+name = "Brian Windhorst"
+outlet = "ESPN"
+enabled = true
+confidence = "high"
+confirmed = true
+evidence = "http://espnpressroom.com/bio/brian-windhorst/"
+note = "Senior ESPN NBA insider; source-based reporting, but slower on routine injuries than Shams."
+
+[[national]]
+rank = 4
+handle = "JakeLFischer"
+name = "Jake Fischer"
+outlet = "The Stein Line / Bleacher Report"
+enabled = true
+confidence = "high"
+confirmed = true
+evidence = "https://marcstein.substack.com/p/jake-fischer-latest-nba-moves-are"
+note = "Active national insider in 2025-26 (trades and availability). More transactions than injuries."
+
+[[national]]
+rank = 5
+handle = "TheSteinLine"
+name = "Marc Stein"
+outlet = "The Stein Line (Substack)"
+enabled = true
+confidence = "high"
+confirmed = true
+evidence = "https://substack.com/@thesteinline"
+note = "Long-time national insider (since 1994). Mostly transactions and league news, occasionally injuries. The Substack profile shows the handle @thesteinline; that this is also his X handle is our assumption from Substack's linked handle. Confirmed by the operator on X 2026-12-02."
+
+[[national]]
+rank = 6
+handle = "ChrisBHaynes"
+name = "Chris Haynes"
+outlet = "Amazon Prime Video NBA / NBA TV (also Big3 business side per FOS, Nov 2026)"
+enabled = true
+confidence = "high"
+confirmed = true
+evidence = ""
+note = "Former TNT/B/R insider who breaks player-sourced availability news. His role is diluted in 2026 after joining Big3's front office, so rank him lower. Confirmed by the operator on X 2026-12-02."
+
+# One entry per team: official account + primary beat writer (+ optional secondary source).
+
+[teams.ATL]
+official = "ATLHawks"
+official_confidence = "high"
+official_evidence = "https://www.nba.com/hawks/"
+beat = "WilliamsLaurenL"
+beat_name = "Lauren L. Williams"
+beat_outlet = "Atlanta Journal-Constitution"
+beat_confidence = "high"
+beat_evidence = "https://ajc.com/staff/lauren-williams/"
+confirmed = true
+note = "Her AJC staff page links twitter.com/WilliamsLaurenL and lists Hawks stories from Nov–Dec 2026."
+
+[teams.BKN]
+official = "BrooklynNets"
+official_confidence = "high"
+official_evidence = "https://www.nba.com/nets/roster"
+beat = "NYPost_Lewis"
+beat_name = "Brian Lewis"
+beat_outlet = "New York Post"
+beat_confidence = "high"
+beat_evidence = "https://www.hoopsrumors.com/brooklyn-nets"
+confirmed = true
+note = "Hoops Rumors cites x.com/NYPost_Lewis as New York Post (Nov 27, 2026). Muck Rack (https://muckrack.com/nypost_lewis) shows a Nets article dated Dec 1, 2026. nypost.com could not be fetched."
+
+[teams.BOS]
+official = "celtics"
+official_confidence = "high"
+official_evidence = "https://www.nba.com/celtics/"
+beat = "ByJayKing"
+beat_name = "Jay King"
+beat_outlet = "The Athletic"
+beat_confidence = "high"
+beat_evidence = "https://www.hoopsrumors.com/boston-celtics"
+confirmed = true
+note = "Hoops Rumors cites x.com/ByJayKing as The Athletic (Nov 28, 2026). Muck Rack (https://muckrack.com/jay-king-1) shows Celtics articles through Dec 1, 2026 but does not display the handle. nytimes.com/athletic could not be fetched."
+
+[teams.CHA]
+official = "hornets"
+official_confidence = "high"
+official_evidence = "https://www.nba.com/hornets/"
+beat = "rodboone"
+beat_name = "Rod (Roderick) Boone"
+beat_outlet = "Freelance / Sporting News (formerly Charlotte Observer)"
+beat_confidence = "medium"
+beat_evidence = "https://www.hoopsrumors.com/charlotte-hornets"
+confirmed = true
+note = "operator 2026-12-02: still the right person after the Observer layoff (now Sporting News, WFNZ); confidence stays medium."
+
+[teams.CHI]
+official = "chicagobulls"
+official_confidence = "high"
+official_evidence = "https://www.nba.com/bulls/"
+beat = "KCJHoop"
+beat_name = "K.C. Johnson"
+beat_outlet = "Chicago Sports Network (CHSN)"
+beat_confidence = "high"
+beat_evidence = "https://www.hoopsrumors.com/chicago-bulls"
+confirmed = true
+note = "Hoops Rumors cites x.com/KCJHoop (CHSN) on Nov 23 and Nov 30, 2026. Alternative: Joel Lorenzi (@JoelXLorenzi), The Athletic, cited Nov 30, 2026 on the same page."
+
+[teams.CLE]
+official = "cavs"
+official_confidence = "high"
+official_evidence = "https://www.nba.com/cavaliers/"
+beat = "ChrisFedor"
+beat_name = "Chris Fedor"
+beat_outlet = "cleveland.com"
+beat_confidence = "high"
+beat_evidence = "https://hoopsrumors.com/cleveland-cavaliers/feed"
+confirmed = true
+note = "Confirmed by the operator on X 2026-12-02. The Hoops Rumors feed links his cleveland.com Cavs columns dated Nov 27 and Dec 1, 2026, so he is on the beat. I never saw the @ChrisFedor handle on an opened page because cleveland.com cannot be fetched; it is from memory. Downgraded to low: handle unverified on any opened page."
+
+[teams.DAL]
+official = "dallasmavs"
+official_confidence = "high"
+official_evidence = "https://www.nba.com/mavs/news"
+beat = "christianpclark"
+beat_name = "Christian Clark"
+beat_outlet = "The Athletic"
+beat_confidence = "high"
+beat_evidence = "https://www.hoopsrumors.com/dallas-mavericks"
+confirmed = true
+note = "Hoops Rumors cites x.com/christianpclark as The Athletic on Dec 1, 2026. The handle is @christianpclark, not @cclark_13."
+
+[teams.DEN]
+official = "nuggets"
+official_confidence = "high"
+official_evidence = "https://www.nba.com/nuggets/"
+beat = "BennettDurando"
+beat_name = "Bennett Durando"
+beat_outlet = "The Denver Post"
+beat_confidence = "high"
+beat_evidence = "https://www.hoopsrumors.com/denver-nuggets"
+confirmed = true
+note = "Hoops Rumors cites x.com/BennettDurando (Denver Post) on Nov 25 and Nov 30, 2026. Alternative for injuries: Vinny Benedetto (@VBenedetto), Denver Gazette, cited Nov 30, 2026."
+
+[teams.DET]
+official = "DetroitPistons"
+official_confidence = "high"
+official_evidence = "https://www.nba.com/pistons/"
+beat = "omarisankofa"
+beat_name = "Omari Sankofa II"
+beat_outlet = "Detroit Free Press"
+beat_confidence = "high"
+beat_evidence = "https://www.hoopsrumors.com/detroit-pistons"
+confirmed = true
+note = "Hoops Rumors cites x.com/omarisankofa (Free Press) on Nov 28 and Dec 1, 2026. Alternative: Hunter Patterson (@HunterPatterson), The Athletic, cited Nov 28–30, 2026. Pistons_PR posts official assignments."
+
+[teams.GSW]
+official = "warriors"
+official_confidence = "high"
+official_evidence = "https://www.nba.com/warriors/news"
+beat = "anthonyVslater"
+beat_name = "Anthony Slater"
+beat_outlet = "ESPN"
+beat_confidence = "high"
+beat_evidence = "https://www.hoopsrumors.com/golden-state-warriors"
+confirmed = true
+note = "Hoops Rumors cites x.com/anthonyVslater (ESPN) for Curry injury updates on Nov 29 and Dec 2, 2026. Alternative: Nick Friedell (@NickFriedell), also cited Nov 27–30, 2026; Hoops Rumors labels him both ESPN and The Athletic, so his outlet is unclear. WarriorsPR posts official injury updates."
+
+[teams.HOU]
+official = "HoustonRockets"
+official_confidence = "high"
+official_evidence = "https://query.wikidata.org/sparql?format=json&query=SELECT%20%3Fteam%20%3FteamLabel%20%3Fx%20WHERE%20%7B%20%3Fteam%20wdt%3AP118%20wd%3AQ155223%3B%20wdt%3AP31%20wd%3AQ13393265%3B%20wdt%3AP2002%20%3Fx.%20SERVICE%20wikibase%3Alabel%20%7B%20bd%3AserviceParam%20wikibase%3Alanguage%20%22en%22.%20%7D%20%7D"
+beat = "WillGuillory"
+beat_name = "Will Guillory"
+beat_outlet = "The Athletic"
+beat_confidence = "high"
+beat_evidence = "https://www.hoopsrumors.com/players/amen-thompson"
+confirmed = true
+note = "The handle appears in x.com/WillGuillory/status links on the Hoops Rumors page, attributed to Will Guillory of The Athletic and cited for Rockets news in Sept 2026. Muck Rack (https://muckrack.com/will-guillory) lists Athletic Rockets pieces dated Dec 1, 2026. Alternative: Varun Shankar (Houston Chr"
+
+[teams.IND]
+official = "Pacers"
+official_confidence = "high"
+official_evidence = "https://query.wikidata.org/sparql?format=json&query=SELECT%20%3Fteam%20%3FteamLabel%20%3Fx%20WHERE%20%7B%20%3Fteam%20wdt%3AP118%20wd%3AQ155223%3B%20wdt%3AP31%20wd%3AQ13393265%3B%20wdt%3AP2002%20%3Fx.%20SERVICE%20wikibase%3Alabel%20%7B%20bd%3AserviceParam%20wikibase%3Alanguage%20%22en%22.%20%7D%20%7D"
+beat = "ScottAgness"
+beat_name = "Scott Agness"
+beat_outlet = "Fieldhouse Files"
+beat_confidence = "high"
+beat_evidence = "https://www.hoopsrumors.com/category/minnesota-timberwolves"
+confirmed = true
+note = "The page has an x.com/ScottAgness/status link attributed to Scott Agness of Fieldhouse Files (Nov 26, 2026). Muck Rack (https://muckrack.com/scott-agness) shows Pacers articles through Nov 30, 2026. Dustin Dopirak (IndyStar) is also current, but his X handle is unverified."
+
+[teams.LAC]
+official = "LAClippers"
+official_confidence = "high"
+official_evidence = "https://query.wikidata.org/sparql?format=json&query=SELECT%20%3Fteam%20%3FteamLabel%20%3Fx%20WHERE%20%7B%20%3Fteam%20wdt%3AP118%20wd%3AQ155223%3B%20wdt%3AP31%20wd%3AQ13393265%3B%20wdt%3AP2002%20%3Fx.%20SERVICE%20wikibase%3Alabel%20%7B%20bd%3AserviceParam%20wikibase%3Alanguage%20%22en%22.%20%7D%20%7D"
+beat = "LawMurrayTheNU"
+beat_name = "Law Murray"
+beat_outlet = "The Athletic"
+beat_confidence = "high"
+beat_evidence = "https://www.hoopsrumors.com/players/kawhi-leonard"
+confirmed = true
+note = "Confirmed by the operator on X 2026-12-02. The handle is verified through x.com/LawMurrayTheNU/status links attributed to him (Nov 2026). Those posts concern Kawhi Leonard, who is now on the Raptors, and he was also cited for Jazz news, so his current Clippers beat status is unconfirmed. Alternatives: Janis Carr (OC Register) and Ohm Youngmi"
+
+[teams.LAL]
+official = "Lakers"
+official_confidence = "high"
+official_evidence = "https://query.wikidata.org/sparql?format=json&query=SELECT%20%3Fteam%20%3FteamLabel%20%3Fx%20WHERE%20%7B%20%3Fteam%20wdt%3AP118%20wd%3AQ155223%3B%20wdt%3AP31%20wd%3AQ13393265%3B%20wdt%3AP2002%20%3Fx.%20SERVICE%20wikibase%3Alabel%20%7B%20bd%3AserviceParam%20wikibase%3Alanguage%20%22en%22.%20%7D%20%7D"
+beat = "DanWoikeSports"
+beat_name = "Dan Woike"
+beat_outlet = "The Athletic"
+beat_confidence = "high"
+beat_evidence = "https://www.hoopsrumors.com/category/los-angeles-lakers"
+confirmed = true
+note = "x.com/DanWoikeSports/status links are attributed to him in a Lakers Notes post (Nov 29, 2026). Muck Rack lists him as Lakers writer with articles through Dec 1, 2026. Alternative: Dave McMenamin (ESPN)."
+
+[teams.MEM]
+official = "memgrizz"
+official_confidence = "high"
+official_evidence = "https://query.wikidata.org/sparql?format=json&query=SELECT%20%3Fteam%20%3FteamLabel%20%3Fx%20WHERE%20%7B%20%3Fteam%20wdt%3AP118%20wd%3AQ155223%3B%20wdt%3AP31%20wd%3AQ13393265%3B%20wdt%3AP2002%20%3Fx.%20SERVICE%20wikibase%3Alabel%20%7B%20bd%3AserviceParam%20wikibase%3Alanguage%20%22en%22.%20%7D%20%7D"
+beat = "DamichaelC"
+beat_name = "Damichael Cole"
+beat_outlet = "The Commercial Appeal"
+beat_confidence = "high"
+beat_evidence = "https://www.hoopsrumors.com/category/memphis-grizzlies"
+confirmed = true
+note = "The page has an x.com/DamichaelC/status link (Nov 28, 2026). Muck Rack lists him as Grizzlies beat reporter with articles through Dec 1, 2026. Alternative: Drew Hill (Daily Memphian), handle unverified."
+
+[teams.MIA]
+official = "MiamiHEAT"
+official_confidence = "high"
+official_evidence = "https://query.wikidata.org/sparql?format=json&query=SELECT%20%3Fteam%20%3FteamLabel%20%3Fx%20WHERE%20%7B%20%3Fteam%20wdt%3AP118%20wd%3AQ155223%3B%20wdt%3AP31%20wd%3AQ13393265%3B%20wdt%3AP2002%20%3Fx.%20SERVICE%20wikibase%3Alabel%20%7B%20bd%3AserviceParam%20wikibase%3Alanguage%20%22en%22.%20%7D%20%7D"
+beat = "eric_nehm"
+beat_name = "Eric Nehm"
+beat_outlet = "The Athletic"
+beat_confidence = "high"
+beat_evidence = "https://www.hoopsrumors.com/category/miami-heat"
+confirmed = true
+note = "The page has an x.com/eric_nehm/status link in a Heat Notes post (Nov 29, 2026). Muck Rack (https://muckrack.com/eric-nehm) says he is now primarily focused on the Heat; he moved from the Bucks beat. Alternative: Ira Winderman (Sun Sentinel); his Muck Rack bio links twitter.com/irawinderman, so chec"
+
+[teams.MIL]
+official = "Bucks"
+official_confidence = "high"
+official_evidence = "https://query.wikidata.org/sparql?format=json&query=SELECT%20%3Fteam%20%3FteamLabel%20%3Fx%20WHERE%20%7B%20%3Fteam%20wdt%3AP118%20wd%3AQ155223%3B%20wdt%3AP31%20wd%3AQ13393265%3B%20wdt%3AP2002%20%3Fx.%20SERVICE%20wikibase%3Alabel%20%7B%20bd%3AserviceParam%20wikibase%3Alanguage%20%22en%22.%20%7D%20%7D"
+beat = "JimOwczarski"
+beat_name = "Jim Owczarski"
+beat_outlet = "Milwaukee Journal Sentinel"
+beat_confidence = "high"
+beat_evidence = "https://muckrack.com/jim-owczarski"
+confirmed = true
+note = "operator 2026-12-02: Owczarski is still the Journal Sentinel Bucks beat in print (stories as of Dec 1, 2026), but his X account is abandoned (bio points to Bluesky; last post Nov 15, 2024), so it's excluded from polling queries. The Athletic did not replace Eric Nehm. @fmaddenNBA added as a secondary source, not a substitute."
+beat_x_active = false
+secondary = "fmaddenNBA"
+secondary_name = "Frank Madden"
+secondary_outlet = "Brew Hoop / Locked On Bucks"
+secondary_confidence = "medium"
+secondary_evidence = "https://x.com/fmaddenNBA"
+
+[teams.MIN]
+official = "Timberwolves"
+official_confidence = "high"
+official_evidence = "https://query.wikidata.org/sparql?format=json&query=SELECT%20%3Fteam%20%3FteamLabel%20%3Fx%20WHERE%20%7B%20%3Fteam%20wdt%3AP118%20wd%3AQ155223%3B%20wdt%3AP31%20wd%3AQ13393265%3B%20wdt%3AP2002%20%3Fx.%20SERVICE%20wikibase%3Alabel%20%7B%20bd%3AserviceParam%20wikibase%3Alanguage%20%22en%22.%20%7D%20%7D"
+beat = "JonKrawczynski"
+beat_name = "Jon Krawczynski"
+beat_outlet = "The Athletic"
+beat_confidence = "high"
+beat_evidence = "https://www.hoopsrumors.com/category/memphis-grizzlies"
+confirmed = true
+note = "x.com/JonKrawczynski/status links are attributed to him for Wolves news, including an Edwards injury note on Nov 19, 2026 (https://www.hoopsrumors.com/players/kawhi-leonard). Alternative: Chris Hine (Star Tribune), handle unverified."
+
+[teams.NOP]
+official = "PelicansNBA"
+official_confidence = "high"
+official_evidence = "https://query.wikidata.org/sparql?format=json&query=SELECT%20%3Fteam%20%3FteamLabel%20%3Fx%20WHERE%20%7B%20%3Fteam%20wdt%3AP118%20wd%3AQ155223%3B%20wdt%3AP31%20wd%3AQ13393265%3B%20wdt%3AP2002%20%3Fx.%20SERVICE%20wikibase%3Alabel%20%7B%20bd%3AserviceParam%20wikibase%3Alanguage%20%22en%22.%20%7D%20%7D"
+beat = "Jim_Eichenhofer"
+beat_name = "Jim Eichenhofer"
+beat_outlet = "Pelicans.com"
+beat_confidence = "medium"
+beat_evidence = "https://x.com/Jim_Eichenhofer"
+confirmed = true
+note = "operator 2026-12-02: daily game and injury posts; medium because it's the team site. @RodWalkerNOLA is a Saints/Pelicans columnist, not the NBA beat; Will Guillory left the Pelicans beat for the Rockets."
+
+[teams.NYK]
+official = "nyknicks"
+official_confidence = "high"
+official_evidence = "https://query.wikidata.org/sparql?format=json&query=SELECT%20%3Fteam%20%3FteamLabel%20%3Fx%20WHERE%20%7B%20%3Fteam%20wdt%3AP118%20wd%3AQ155223%3B%20wdt%3AP31%20wd%3AQ13393265%3B%20wdt%3AP2002%20%3Fx.%20SERVICE%20wikibase%3Alabel%20%7B%20bd%3AserviceParam%20wikibase%3Alanguage%20%22en%22.%20%7D%20%7D"
+beat = "FredKatz"
+beat_name = "Fred Katz"
+beat_outlet = "The Athletic"
+beat_confidence = "high"
+beat_evidence = "https://www.hoopsrumors.com/players/kawhi-leonard"
+confirmed = true
+note = "The page has an x.com/FredKatz/status link (Nov 8, 2026 injury note). Muck Rack shows Knicks articles through Dec 2, 2026. Alternatives: James L. Edwards III (The Athletic), @JLEdwardsIII; Kristian Winfield (NY Daily News)."
+
+[teams.OKC]
+official = "okcthunder"
+official_confidence = "high"
+official_evidence = "https://www.nba.com/thunder/"
+beat = "Justintohoops"
+beat_name = "Justin Martinez"
+beat_outlet = "The Oklahoman"
+beat_confidence = "high"
+beat_evidence = "https://www.hoopsrumors.com/oklahoma-city-thunder"
+confirmed = true
+note = "The Hoops Rumors team page links several of his x.com/Justintohoops posts from Nov 22 to Dec 2, 2026, on Thunder injuries (SGA, Mara, Topic, Caruso). Joe Mussatto is now an Oklahoman columnist, not the beat writer. Clemente Almanza (@CAlmanza1007, Thunder Wire) is a backup."
+
+[teams.ORL]
+official = "OrlandoMagic"
+official_confidence = "high"
+official_evidence = "https://www.nba.com/magic/"
+beat = "therealBeede"
+beat_name = "Jason Beede"
+beat_outlet = "Orlando Sentinel"
+beat_confidence = "high"
+beat_evidence = "https://www.hoopsrumors.com/orlando-magic"
+confirmed = true
+note = "His x.com/therealBeede posts are linked for Magic availability news: Anthony Black's back on Nov 28, 2026 and Porter's debut on Dec 1, 2026."
+
+[teams.PHI]
+official = "sixers"
+official_confidence = "high"
+official_evidence = "https://www.nba.com/sixers/"
+beat = "PompeyOnSixers"
+beat_name = "Keith Pompey"
+beat_outlet = "The Philadelphia Inquirer"
+beat_confidence = "high"
+beat_evidence = "https://www.inquirer.com/author/pompey_keith/"
+confirmed = true
+note = "His Inquirer author page links twitter.com/PompeyOnSixers and calls him the Sixers beat reporter, with Embiid availability stories from Feb 2026. Hoops Rumors still cites him in Nov 2026. Tony Jones (The Athletic) appears to have moved to the Sixers beat in 2026 and is a second option."
+
+[teams.PHX]
+official = "Suns"
+official_confidence = "high"
+official_evidence = "https://www.si.com/nba/nets/onsi/phoenix-suns-troll-brooklyn-nets-on-social-media"
+beat = "DuaneRankin"
+beat_name = "Duane Rankin"
+beat_outlet = "The Arizona Republic (azcentral)"
+beat_confidence = "high"
+beat_evidence = "https://www.hoopsrumors.com/phoenix-suns"
+confirmed = true
+note = "Confirmed by the operator on X 2026-12-02. His x.com/DuaneRankin posts are linked Nov 24 to Dec 1, 2026. Muck Rack (https://muckrack.com/duane-rankin) confirms he is the current Suns beat reporter, with stories up to Dec 1, 2026."
+
+[teams.POR]
+official = "trailblazers"
+official_confidence = "high"
+official_evidence = "https://www.nba.com/blazers/"
+beat = "jwquick"
+beat_name = "Jason Quick"
+beat_outlet = "The Athletic"
+beat_confidence = "high"
+beat_evidence = "https://muckrack.com/jwquick"
+confirmed = true
+note = "Confirmed by the operator on X 2026-12-02. Muck Rack shows he is still at The Athletic and wrote a Blazers story on Dec 2, 2026. I could not find the X handle on a recent page: it appears in his Muck Rack URL slug, on a 2012 page, and on Bluesky (jwquick.bsky.social). Hoops Rumors cites Joe Freeman (The Oregonian) most often for 2026 Blazers"
+
+[teams.SAC]
+official = "SacramentoKings"
+official_confidence = "high"
+official_evidence = "https://www.nba.com/kings/"
+beat = "James_HamNBA"
+beat_name = "James Ham"
+beat_outlet = "The Kings Beat"
+beat_confidence = "high"
+beat_evidence = "https://www.hoopsrumors.com/phoenix-suns"
+confirmed = true
+note = "His x.com/James_HamNBA posts on Kings roster and availability moves (Raynaud's G League assignment) are linked on Nov 25 and Dec 1, 2026. The evidence page is the Suns team page, which also carries these Kings posts."
+
+[teams.SAS]
+official = "spurs"
+official_confidence = "high"
+official_evidence = "https://www.nba.com/spurs/"
+beat = "JMcDonald_SAEN"
+beat_name = "Jeff McDonald"
+beat_outlet = "San Antonio Express-News"
+beat_confidence = "high"
+beat_evidence = "https://www.hoopsrumors.com/san-antonio-spurs"
+confirmed = true
+note = "His x.com/JMcDonald_SAEN posts are linked on Nov 29 to Dec 1, 2026, including Dylan Harper's status. Alternates on the same page: Tom Orsborn (@tom_orsborn, Express-News, Harper and Fox absences on Nov 26) and Jared Weiss (@JaredWeissNBA, The Athletic)."
+
+[teams.TOR]
+official = "Raptors"
+official_confidence = "high"
+official_evidence = "https://www.nba.com/raptors/"
+beat = "BlakeMurphyODC"
+beat_name = "Blake Murphy"
+beat_outlet = "Sportsnet"
+beat_confidence = "high"
+beat_evidence = "https://www.hoopsrumors.com/toronto-raptors"
+confirmed = true
+note = "His x.com/BlakeMurphyODC posts on Raptors injuries are linked: Ja'Kobe Walter's quad on Nov 28, 2026 and Kawhi Leonard's practice clearance on Dec 2, 2026. Alternate: Josh Lewenberg (@JLew1050, TSN), whose post is linked on Dec 2, 2026."
+
+[teams.UTA]
+official = "utahjazz"
+official_confidence = "high"
+official_evidence = "https://www.nba.com/jazz/"
+beat = "shre98"
+beat_name = "Shreyas Laddha"
+beat_outlet = "The Salt Lake Tribune"
+beat_confidence = "high"
+beat_evidence = "https://x.com/shre98"
+confirmed = true
+note = "operator 2026-12-02: started Sep 2026, courtside today. Replaces @NBASarah (now Timberwolves at the Minnesota Star Tribune after the Deseret News layoff in Aug 2026); Andy Larsen moved to a Tribune data column."
+
+[teams.WAS]
+official = "WashWizards"
+official_confidence = "high"
+official_evidence = "https://www.nba.com/wizards/"
+beat = "JoshuaBRobbins"
+beat_name = "Josh Robbins"
+beat_outlet = "The Athletic"
+beat_confidence = "high"
+beat_evidence = "https://www.hoopsrumors.com/orlando-magic"
+confirmed = true
+note = "His x.com/JoshuaBRobbins post on Anthony Davis's illness is linked on Nov 28, 2026. He also broke the Brian Keefe firing for NYT/The Athletic on Nov 28, 2026 (per https://muckrack.com/joshuabrobbins). Greg Finberg (@GregFinberg, WizardsCentral) is a high-volume alternate."

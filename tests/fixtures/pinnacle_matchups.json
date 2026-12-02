@@ -1,0 +1,126 @@
+[
+ {
+  "id": 9001,
+  "isLive": false,
+  "parentId": null,
+  "participants": [
+   {
+    "alignment": "home",
+    "name": "Detroit Pistons",
+    "order": 1
+   },
+   {
+    "alignment": "away",
+    "name": "Memphis Grizzlies",
+    "order": 0
+   }
+  ],
+  "startTime": "2026-12-03T00:00:00Z",
+  "type": "matchup",
+  "units": "Regular"
+ },
+ {
+  "id": 9002,
+  "isLive": false,
+  "parentId": null,
+  "participants": [
+   {
+    "alignment": "home",
+    "name": "Philadelphia 76ers",
+    "order": 1
+   },
+   {
+    "alignment": "away",
+    "name": "Denver Nuggets",
+    "order": 0
+   }
+  ],
+  "startTime": "2026-12-03T00:30:00Z",
+  "type": "matchup",
+  "units": "Regular"
+ },
+ {
+  "id": 9101,
+  "isLive": false,
+  "parent": {
+   "id": 9001,
+   "participants": [
+    {
+     "alignment": "home",
+     "name": "Detroit Pistons",
+     "order": 1
+    },
+    {
+     "alignment": "away",
+     "name": "Memphis Grizzlies",
+     "order": 0
+    }
+   ],
+   "startTime": "2026-12-03T00:00:00Z"
+  },
+  "parentId": 9001,
+  "participants": [
+   {
+    "alignment": "neutral",
+    "id": 91011,
+    "name": "Over",
+    "order": 0
+   },
+   {
+    "alignment": "neutral",
+    "id": 91012,
+    "name": "Under",
+    "order": 0
+   }
+  ],
+  "special": {
+   "category": "Player Props",
+   "description": "Alex Example Total Points"
+  },
+  "startTime": "2026-12-03T00:00:00Z",
+  "type": "special",
+  "units": "Points"
+ },
+ {
+  "id": 9102,
+  "isLive": false,
+  "parent": {
+   "id": 9002,
+   "participants": [
+    {
+     "alignment": "home",
+     "name": "Philadelphia 76ers",
+     "order": 1
+    },
+    {
+     "alignment": "away",
+     "name": "Denver Nuggets",
+     "order": 0
+    }
+   ],
+   "startTime": "2026-12-03T00:30:00Z"
+  },
+  "parentId": 9002,
+  "participants": [
+   {
+    "alignment": "neutral",
+    "id": 91021,
+    "name": "Over",
+    "order": 0
+   },
+   {
+    "alignment": "neutral",
+    "id": 91022,
+    "name": "Under",
+    "order": 0
+   }
+  ],
+  "special": {
+   "category": "Player Props",
+   "description": "Sam Sample Total Threes Made"
+  },
+  "startTime": "2026-12-03T00:30:00Z",
+  "type": "special",
+  "units": "Threes Made"
+ }
+]

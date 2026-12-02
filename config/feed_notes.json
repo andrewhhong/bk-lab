@@ -1,0 +1,72 @@
+[
+  {
+    "id": "note-clv",
+    "title": "CLV vs sharp close is the scorecard",
+    "verdict": "keep",
+    "summary": "Backtest on 73k soccer retail prices: realized ROI tracked CLV about 1:1. Every strategy is judged by CLV over a real sample, not short-run P&L.",
+    "date": "2026-12-02"
+  },
+  {
+    "id": "note-boosts",
+    "title": "Profit boosts",
+    "verdict": "keep",
+    "summary": "Exact math against the no-vig fair line. Labelled promos are exempt from retail's odds-discrepancy voids, so boosts are the account-safe channel.",
+    "date": "2026-12-02"
+  },
+  {
+    "id": "note-edge-scan",
+    "title": "retail vs fair-line edge scan",
+    "verdict": "testing",
+    "summary": "Soccer backtest: 2%+ flags kept +1.35% CLV (t=3.6), but only ~28% of the flagged edge survived to the close. Paper-trading retail until ~300 graded flags. Longshots over +200 are skipped.",
+    "date": "2026-12-02"
+  },
+  {
+    "id": "note-injury",
+    "title": "Injury-news props",
+    "verdict": "testing",
+    "summary": "The teammate projection beats ignoring the news (+2.5 pts naive bias removed, 264 games). Whether retail reprices late is being measured now.",
+    "date": "2026-12-02"
+  },
+  {
+    "id": "note-x-news",
+    "title": "X injury/lineup news vs retail repricing",
+    "verdict": "testing",
+    "summary": "Backtest, 20 high-impact games: only 18% of credible X injury posts beat the official report (13 of 71 news events; median -9 min). When they did, Kalshi repriced within ~2.5 min (12 of 13; 0.3% placebo). So any edge needs retail to be slower than the exchange, which is still unmeasured. Small sample; forward retail study next. No alerts.",
+    "date": "2026-12-02"
+  },
+  {
+    "id": "note-over-tax",
+    "title": "Prop over-tax correction",
+    "verdict": "testing",
+    "summary": "Vendor prior only (NBA ~1.7 pts). Re-estimated once enough props are graded.",
+    "date": "2026-12-02"
+  },
+  {
+    "id": "note-steam",
+    "title": "Stale lines / steam",
+    "verdict": "testing",
+    "summary": "Alert-only and capped at 5 a day: retail limits odds-discrepancy bettors and can void stale-odds bets.",
+    "date": "2026-12-02"
+  },
+  {
+    "id": "note-sgp",
+    "title": "Correlated SGPs",
+    "verdict": "testing",
+    "summary": "Weak evidence and no correlation model. Only with a boost, floor stake.",
+    "date": "2026-12-02"
+  },
+  {
+    "id": "note-rest",
+    "title": "Rest/travel angles",
+    "verdict": "cut",
+    "summary": "Real effect but mostly priced in. Not a standalone strategy.",
+    "date": "2026-12-02"
+  },
+  {
+    "id": "note-arbs",
+    "title": "Arbs and middles",
+    "verdict": "cut",
+    "summary": "Very low feasibility on a single book.",
+    "date": "2026-12-02"
+  }
+]

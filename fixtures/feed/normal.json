@@ -1,0 +1,256 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-02T23:05:00Z",
+  "suggestions": [
+    {
+      "id": "es_3f9a1c2d4b5e6f70",
+      "league": "nba",
+      "game": "DAL @ ORL",
+      "startsAt": "2026-12-03T00:00:00Z",
+      "market": "total",
+      "selection": "Under 219.5",
+      "bookPrice": -110,
+      "fairPrice": -115,
+      "evPct": 2.1,
+      "stake": 5,
+      "strategy": "edge_scan",
+      "flaggedAt": "2026-12-02T16:42:00Z",
+      "status": "live",
+      "reason": {
+        "sharpBook": "polymarket",
+        "sharpPrice": -117,
+        "lineMovement": [
+          {
+            "at": "2026-12-02T14:10:00Z",
+            "price": -115
+          },
+          {
+            "at": "2026-12-02T16:42:00Z",
+            "price": -110
+          }
+        ],
+        "notes": "consensus[polymarket] exact; quality=exchange"
+      }
+    },
+    {
+      "id": "es_8b7c6d5e4f3a2b1c",
+      "league": "nhl",
+      "game": "TBL @ MTL",
+      "startsAt": "2026-12-03T00:30:00Z",
+      "market": "moneyline",
+      "selection": "MTL",
+      "bookPrice": 120,
+      "fairPrice": 108,
+      "evPct": 5.8,
+      "stake": 5,
+      "strategy": "edge_scan",
+      "flaggedAt": "2026-12-02T21:10:00Z",
+      "status": "gone",
+      "goneAt": "2026-12-02T21:40:00Z",
+      "reason": {
+        "sharpBook": "pinnacle",
+        "sharpPrice": 104,
+        "lineMovement": [
+          {
+            "at": "2026-12-02T21:10:00Z",
+            "price": 120
+          },
+          {
+            "at": "2026-12-02T21:40:00Z",
+            "price": 105
+          }
+        ],
+        "notes": "consensus[kalshi,pinnacle,polymarket] exact; quality=sharp"
+      }
+    },
+    {
+      "id": "inj_1a2b3c4d5e6f7a8b",
+      "league": "nba",
+      "game": "MEM @ DET",
+      "startsAt": "2026-12-03T00:00:00Z",
+      "market": "player_points",
+      "selection": "Ausar Thompson Over 14.5",
+      "bookPrice": -110,
+      "fairPrice": -138,
+      "evPct": 10.4,
+      "stake": 7,
+      "strategy": "injury_latency",
+      "flaggedAt": "2026-12-02T22:31:00Z",
+      "status": "live",
+      "reason": {
+        "sharpBook": "pinnacle",
+        "sharpPrice": -140,
+        "lineMovement": [
+          {
+            "at": "2026-12-02T22:05:00Z",
+            "price": -110
+          }
+        ],
+        "injuryContext": "Cade Cunningham (DET) Questionable \u2192 Out at 22:30Z; retail price predates the news",
+        "notes": "model:redistribution; Pinnacle moved to 15.5 at 22:41Z"
+      }
+    }
+  ],
+  "boosts": [
+    {
+      "id": "boost_1764712800",
+      "league": "nba",
+      "game": "DEN @ PHI",
+      "startsAt": "2026-12-03T00:00:00Z",
+      "market": "moneyline",
+      "selection": "PHI",
+      "bookPrice": 255,
+      "fairPrice": 212,
+      "evPct": 13.6,
+      "stake": 10,
+      "strategy": "boost",
+      "flaggedAt": "2026-12-02T17:00:00Z",
+      "status": "live",
+      "boostName": "30% Profit Boost: NBA moneyline",
+      "originalPrice": 196,
+      "reason": {
+        "sharpBook": "consensus",
+        "sharpPrice": 201,
+        "notes": "leg DEN~PHI moneyline PHI: fair 0.320 (consensus sharp, exact)"
+      }
+    }
+  ],
+  "injuries": [
+    {
+      "id": "nba_report:2026-12-02T22:30:00-05:00:DET:Cade Cunningham",
+      "league": "nba",
+      "player": "Cade Cunningham",
+      "team": "DET",
+      "oldStatus": "Questionable",
+      "newStatus": "Out",
+      "changedAt": "2026-12-02T22:30:00Z",
+      "props": [
+        {
+          "market": "Ausar Thompson points",
+          "line": 14.5,
+          "bookPriceBefore": -110,
+          "bookPriceNow": -110,
+          "repriced": false
+        },
+        {
+          "market": "Jaden Ivey points",
+          "line": 16.5,
+          "bookPriceBefore": -115,
+          "bookPriceNow": -140,
+          "repriced": true
+        },
+        {
+          "market": "Ausar Thompson rebounds",
+          "repriced": false
+        }
+      ]
+    }
+  ],
+  "clv": [
+    {
+      "strategy": "edge_scan (paper)",
+      "n": 42,
+      "avgClvPct": 1.2,
+      "beatClosePct": 57.1,
+      "updatedAt": "2026-12-02T14:00:00Z",
+      "ciLowPct": -0.3,
+      "ciHighPct": 2.7,
+      "series": [
+        {
+          "date": "2026-11-30",
+          "avgClvPct": 0.6,
+          "n": 12
+        },
+        {
+          "date": "2026-12-01",
+          "avgClvPct": 1.9,
+          "n": 17
+        },
+        {
+          "date": "2026-12-02",
+          "avgClvPct": 0.9,
+          "n": 13
+        }
+      ]
+    },
+    {
+      "strategy": "manual (live)",
+      "n": 118,
+      "avgClvPct": -0.4,
+      "beatClosePct": 48.3,
+      "ciLowPct": -1.6,
+      "ciHighPct": 0.8
+    },
+    {
+      "strategy": "edge_scan (backtest)",
+      "n": 726,
+      "avgClvPct": 1.35,
+      "beatClosePct": 55.6,
+      "ciLowPct": 0.28,
+      "ciHighPct": 2.42,
+      "updatedAt": "2026-12-02T17:40:00Z",
+      "series": [
+        {
+          "date": "2025-08-01",
+          "avgClvPct": -6.62,
+          "n": 3
+        },
+        {
+          "date": "2025-09-01",
+          "avgClvPct": -3.22,
+          "n": 10
+        },
+        {
+          "date": "2025-10-01",
+          "avgClvPct": 1.52,
+          "n": 13
+        },
+        {
+          "date": "2025-11-01",
+          "avgClvPct": -5.68,
+          "n": 5
+        },
+        {
+          "date": "2025-12-01",
+          "avgClvPct": -1.97,
+          "n": 2
+        },
+        {
+          "date": "2026-01-01",
+          "avgClvPct": -13.4,
+          "n": 4
+        }
+      ]
+    }
+  ],
+  "notes": [
+    {
+      "id": "note-clv-metric",
+      "title": "CLV vs sharp close is the scorecard",
+      "verdict": "keep",
+      "summary": "Backtest on 73k soccer retail prices: realized ROI tracked CLV about 1:1. All strategies are judged by CLV, not short-run P&L.",
+      "date": "2026-12-02"
+    },
+    {
+      "id": "note-edge-scan",
+      "title": "retail vs fair-line edge scan",
+      "verdict": "testing",
+      "summary": "Soccer backtest: 2%+ flags kept +1.35% CLV (t=3.6) but only ~28% of the flagged edge survived to the close. Paper-trading retail until ~300 graded flags.",
+      "date": "2026-12-02"
+    },
+    {
+      "id": "note-boosts",
+      "title": "Profit boosts",
+      "verdict": "keep",
+      "summary": "Exact math against the fair line; labelled promos are exempt from retail's odds-discrepancy voids. Account-safe channel.",
+      "date": "2026-12-02"
+    },
+    {
+      "id": "note-arbs",
+      "title": "Arbs and middles",
+      "verdict": "cut",
+      "summary": "Very low feasibility on a single book.",
+      "date": "2026-12-02"
+    }
+  ]
+}

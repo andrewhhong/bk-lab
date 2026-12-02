@@ -1,0 +1,170 @@
+{
+ "events": [
+  {
+   "competitions": [
+    {
+     "competitors": [
+      {
+       "homeAway": "home",
+       "score": "0",
+       "team": {
+        "abbreviation": "DET",
+        "displayName": "Detroit Pistons",
+        "location": "Detroit Pistons",
+        "name": "Pistons"
+       }
+      },
+      {
+       "homeAway": "away",
+       "score": "0",
+       "team": {
+        "abbreviation": "MEM",
+        "displayName": "Memphis Grizzlies",
+        "location": "Memphis Grizzlies",
+        "name": "Grizzlies"
+       }
+      }
+     ],
+     "date": "2026-12-03T00:00Z",
+     "id": "900001",
+     "odds": [
+      {
+       "moneyline": {
+        "away": {
+         "close": {
+          "odds": "+200"
+         },
+         "open": {
+          "odds": "+190"
+         }
+        },
+        "home": {
+         "close": {
+          "odds": "-240"
+         },
+         "open": {
+          "odds": "-230"
+         }
+        }
+       },
+       "pointSpread": {
+        "away": {
+         "close": {
+          "line": "+6.5",
+          "odds": "-108"
+         },
+         "open": {
+          "line": "+6.0",
+          "odds": "-110"
+         }
+        },
+        "home": {
+         "close": {
+          "line": "-6.5",
+          "odds": "-112"
+         },
+         "open": {
+          "line": "-6.0",
+          "odds": "-110"
+         }
+        }
+       },
+       "provider": {
+        "displayName": "ExampleBook",
+        "id": "100",
+        "name": "ExampleBook"
+       },
+       "total": {
+        "over": {
+         "close": {
+          "line": "o218.5",
+          "odds": "-115"
+         },
+         "open": {
+          "line": "o217.5",
+          "odds": "-110"
+         }
+        },
+        "under": {
+         "close": {
+          "line": "u218.5",
+          "odds": "-105"
+         },
+         "open": {
+          "line": "u217.5",
+          "odds": "-110"
+         }
+        }
+       }
+      }
+     ],
+     "status": {
+      "type": {
+       "description": "Scheduled",
+       "detail": "Wed, December 2nd at 7:00 PM EST",
+       "state": "pre"
+      }
+     }
+    }
+   ],
+   "date": "2026-12-03T00:00Z",
+   "id": "900001",
+   "name": "Memphis Grizzlies at Detroit Pistons",
+   "status": {
+    "type": {
+     "description": "Scheduled",
+     "detail": "Wed, December 2nd at 7:00 PM EST",
+     "state": "pre"
+    }
+   }
+  },
+  {
+   "competitions": [
+    {
+     "competitors": [
+      {
+       "homeAway": "home",
+       "score": "0",
+       "team": {
+        "abbreviation": "PHI",
+        "displayName": "Philadelphia 76ers",
+        "location": "Philadelphia 76ers",
+        "name": "76ers"
+       }
+      },
+      {
+       "homeAway": "away",
+       "score": "0",
+       "team": {
+        "abbreviation": "DEN",
+        "displayName": "Denver Nuggets",
+        "location": "Denver Nuggets",
+        "name": "Nuggets"
+       }
+      }
+     ],
+     "date": "2026-12-03T00:30Z",
+     "id": "900002",
+     "odds": [],
+     "status": {
+      "type": {
+       "description": "Scheduled",
+       "detail": "Wed, December 2nd at 7:30 PM EST",
+       "state": "pre"
+      }
+     }
+    }
+   ],
+   "date": "2026-12-03T00:30Z",
+   "id": "900002",
+   "name": "Denver Nuggets at Philadelphia 76ers",
+   "status": {
+    "type": {
+     "description": "Scheduled",
+     "detail": "Wed, December 2nd at 7:30 PM EST",
+     "state": "pre"
+    }
+   }
+  }
+ ]
+}

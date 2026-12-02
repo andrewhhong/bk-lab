@@ -1,0 +1,122 @@
+[
+ {
+  "endDate": "2026-12-03T00:00:00Z",
+  "id": "pm9001",
+  "markets": [
+   {
+    "active": true,
+    "bestAsk": 0.31,
+    "bestBid": 0.3,
+    "closed": false,
+    "gameStartTime": "2026-12-03 00:00:00+00",
+    "id": "pm1",
+    "line": null,
+    "liquidityNum": 5000.0,
+    "outcomePrices": "[\"0.305\", \"0.695\"]",
+    "outcomes": "[\"Grizzlies\", \"Pistons\"]",
+    "question": "Grizzlies vs. Pistons",
+    "sportsMarketType": "moneyline"
+   },
+   {
+    "active": true,
+    "bestAsk": 0.48,
+    "bestBid": 0.47,
+    "closed": false,
+    "gameStartTime": "2026-12-03 00:00:00+00",
+    "id": "pm2",
+    "line": -6.5,
+    "liquidityNum": 5000.0,
+    "outcomePrices": "[\"0.475\", \"0.525\"]",
+    "outcomes": "[\"Pistons\", \"Grizzlies\"]",
+    "question": "Spread: Pistons (-6.5)",
+    "sportsMarketType": "spreads"
+   },
+   {
+    "active": true,
+    "bestAsk": 0.52,
+    "bestBid": 0.5,
+    "closed": false,
+    "gameStartTime": "2026-12-03 00:00:00+00",
+    "id": "pm3",
+    "line": 216.5,
+    "liquidityNum": 5000.0,
+    "outcomePrices": "[\"0.51\", \"0.49\"]",
+    "outcomes": "[\"Over\", \"Under\"]",
+    "question": "Grizzlies vs. Pistons: O/U 216.5",
+    "sportsMarketType": "totals"
+   },
+   {
+    "active": true,
+    "bestAsk": 0.52,
+    "bestBid": 0.48,
+    "closed": false,
+    "gameStartTime": "2026-12-03 00:00:00+00",
+    "id": "pm4",
+    "line": 105.5,
+    "liquidityNum": 5000.0,
+    "outcomePrices": "[\"0.5\", \"0.5\"]",
+    "outcomes": "[\"Over\", \"Under\"]",
+    "question": "Grizzlies Team Total: O/U 105.5",
+    "sportsMarketType": "team_totals"
+   },
+   {
+    "active": true,
+    "bestAsk": 0.46,
+    "bestBid": 0.44,
+    "closed": false,
+    "gameStartTime": "2026-12-03 00:00:00+00",
+    "id": "pm5",
+    "line": 20.5,
+    "liquidityNum": 5000.0,
+    "outcomePrices": "[\"0.45\", \"0.55\"]",
+    "outcomes": "[\"Yes\", \"No\"]",
+    "question": "Sam Sample: Points O/U 20.5",
+    "sportsMarketType": "points"
+   },
+   {
+    "active": true,
+    "bestAsk": 0.48,
+    "bestBid": 0.45,
+    "closed": false,
+    "gameStartTime": "2026-12-03 00:00:00+00",
+    "id": "pm6",
+    "line": -3.5,
+    "liquidityNum": 5000.0,
+    "outcomePrices": "[\"0.465\", \"0.535\"]",
+    "outcomes": "[\"Pistons\", \"Grizzlies\"]",
+    "question": "1H Spread: Pistons (-3.5)",
+    "sportsMarketType": "first_half_spreads"
+   },
+   {
+    "active": true,
+    "bestAsk": 0.49,
+    "bestBid": 0.45,
+    "closed": false,
+    "gameStartTime": "2026-12-03 00:00:00+00",
+    "id": "pm7",
+    "line": 54.5,
+    "liquidityNum": 5000.0,
+    "outcomePrices": "[\"0.47\", \"0.53\"]",
+    "outcomes": "[\"Over\", \"Under\"]",
+    "question": "Grizzlies vs. Pistons: 1Q O/U 54.5",
+    "sportsMarketType": "q1_totals"
+   },
+   {
+    "active": true,
+    "bestAsk": 0.52,
+    "bestBid": 0.48,
+    "closed": false,
+    "gameStartTime": "2026-12-03 00:00:00+00",
+    "id": "pm8",
+    "line": null,
+    "liquidityNum": 5000.0,
+    "outcomePrices": "[\"0.5\", \"0.5\"]",
+    "outcomes": "[\"Odd\", \"Even\"]",
+    "question": "Grizzlies vs. Pistons: Odd/Even",
+    "sportsMarketType": "basketball_odd_even"
+   }
+  ],
+  "slug": "nba-mem-det-2026-12-02",
+  "title": "Grizzlies vs. Pistons"
+ }
+]

@@ -1,0 +1,125 @@
+{
+ "events": [
+  {
+   "competitions": [
+    {
+     "competitors": [
+      {
+       "homeAway": "home",
+       "score": "0",
+       "team": {
+        "abbreviation": "CHE",
+        "displayName": "Chelsea",
+        "location": "Chelsea",
+        "name": "Chelsea"
+       }
+      },
+      {
+       "homeAway": "away",
+       "score": "0",
+       "team": {
+        "abbreviation": "CRY",
+        "displayName": "Crystal Palace",
+        "location": "Crystal Palace",
+        "name": "Palace"
+       }
+      }
+     ],
+     "date": "2026-12-02T19:30Z",
+     "id": "900101",
+     "odds": [
+      {
+       "drawOdds": {
+        "moneyLine": 260
+       },
+       "moneyline": {
+        "away": {
+         "close": {
+          "odds": "+340"
+         },
+         "open": {
+          "odds": "+330"
+         }
+        },
+        "home": {
+         "close": {
+          "odds": "-125"
+         },
+         "open": {
+          "odds": "-130"
+         }
+        }
+       },
+       "pointSpread": {
+        "away": {
+         "close": {
+          "line": "+0.5",
+          "odds": "+125"
+         },
+         "open": {
+          "line": "+0.5",
+          "odds": "+120"
+         }
+        },
+        "home": {
+         "close": {
+          "line": "-0.5",
+          "odds": "-155"
+         },
+         "open": {
+          "line": "-0.5",
+          "odds": "-150"
+         }
+        }
+       },
+       "provider": {
+        "displayName": "ExampleBook",
+        "id": "100",
+        "name": "ExampleBook"
+       },
+       "total": {
+        "over": {
+         "close": {
+          "line": "o2.5",
+          "odds": "+110"
+         },
+         "open": {
+          "line": "o2.5",
+          "odds": "+105"
+         }
+        },
+        "under": {
+         "close": {
+          "line": "u2.5",
+          "odds": "-140"
+         },
+         "open": {
+          "line": "u2.5",
+          "odds": "-135"
+         }
+        }
+       }
+      }
+     ],
+     "status": {
+      "type": {
+       "description": "Scheduled",
+       "detail": "Wed, December 2nd at 2:30 PM EST",
+       "state": "pre"
+      }
+     }
+    }
+   ],
+   "date": "2026-12-02T19:30Z",
+   "id": "900101",
+   "name": "Crystal Palace at Chelsea",
+   "status": {
+    "type": {
+     "description": "Scheduled",
+     "detail": "Wed, December 2nd at 2:30 PM EST",
+     "state": "pre"
+    }
+   }
+  }
+ ]
+}

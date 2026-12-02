@@ -1,0 +1,414 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.com/schemas/lab-feed.v1.json",
+  "title": "bk-lab feed v1",
+  "description": "Full snapshot posted by bk-lab to POST /api/lab (replaces the previous one; max 512KB). Read-only Lab view. All probabilities/prices behind these numbers are ESTIMATES. Prices are American odds as integers; evPct and *Pct fields are percents (4.2 means 4.2%). Field names are a stable contract: any rename or removal bumps schemaVersion. Unknown fields are rejected. v1 was amended before go-live (2026-12-02) with optional reason / series / ciLowPct / ciHighPct fields, and clv[].kind.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "generatedAt"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "generatedAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "ISO-8601 UTC time the snapshot was built. The tab warns when older than 30 min."
+    },
+    "suggestions": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/suggestion"
+      }
+    },
+    "boosts": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/boost"
+      }
+    },
+    "injuries": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/injury"
+      }
+    },
+    "clv": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/clvRow"
+      }
+    },
+    "notes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/note"
+      }
+    }
+  },
+  "$defs": {
+    "americanPrice": {
+      "type": "integer",
+      "description": "American odds, e.g. -110 or 150. Values strictly between -100 and 100 are invalid.",
+      "anyOf": [
+        {
+          "minimum": 100
+        },
+        {
+          "maximum": -100
+        }
+      ]
+    },
+    "isoTime": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "nonEmpty": {
+      "type": "string",
+      "minLength": 1
+    },
+    "suggestionFields": {
+      "type": "object",
+      "required": [
+        "id",
+        "league",
+        "game",
+        "market",
+        "selection",
+        "bookPrice",
+        "fairPrice",
+        "evPct",
+        "stake",
+        "flaggedAt",
+        "status"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/nonEmpty",
+          "description": "Stable across snapshots for the same flagged line."
+        },
+        "league": {
+          "$ref": "#/$defs/nonEmpty",
+          "description": "Lowercase league code, e.g. nba, ncaab, nhl, epl."
+        },
+        "game": {
+          "$ref": "#/$defs/nonEmpty",
+          "description": "Display name, e.g. \"DEN @ PHI\"."
+        },
+        "startsAt": {
+          "$ref": "#/$defs/isoTime"
+        },
+        "market": {
+          "$ref": "#/$defs/nonEmpty",
+          "description": "e.g. moneyline, spread, total, team_total, player_points."
+        },
+        "selection": {
+          "$ref": "#/$defs/nonEmpty",
+          "description": "Display selection including the line, e.g. \"PHI +6.5\", \"Over 227.5\", \"Jamal Murray Over 24.5\"."
+        },
+        "bookPrice": {
+          "$ref": "#/$defs/americanPrice",
+          "description": "the retail book price seen (for boosts: the boosted price)."
+        },
+        "fairPrice": {
+          "$ref": "#/$defs/americanPrice",
+          "description": "No-vig consensus fair price (estimate)."
+        },
+        "evPct": {
+          "type": "number",
+          "description": "Expected value per $1 at bookPrice vs fairPrice, in percent."
+        },
+        "stake": {
+          "type": "number",
+          "minimum": 5,
+          "maximum": 10,
+          "description": "Suggested stake in USD, always within the operator's configured stake band."
+        },
+        "strategy": {
+          "$ref": "#/$defs/nonEmpty",
+          "description": "e.g. edge_scan, injury_latency, boost."
+        },
+        "flaggedAt": {
+          "$ref": "#/$defs/isoTime"
+        },
+        "status": {
+          "enum": [
+            "live",
+            "gone"
+          ],
+          "description": "live = still available at the last check; gone = price moved, game started, or no longer seen."
+        },
+        "goneAt": {
+          "$ref": "#/$defs/isoTime",
+          "description": "Present when status is gone."
+        },
+        "tier": {
+          "enum": [
+            "edge",
+            "watch"
+          ],
+          "description": "edge = EV >= the lab's minimum edge (2%); watch = a near-edge between the watchlist floor and the minimum (1-2% EV), shown for context only and never alerted. Optional; the lab emits it only once the consumer opts in (feed.emit_tier)."
+        },
+        "reason": {
+          "$ref": "#/$defs/reason"
+        }
+      }
+    },
+    "suggestion": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/suggestionFields"
+        }
+      ],
+      "unevaluatedProperties": false
+    },
+    "boost": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/suggestionFields"
+        }
+      ],
+      "required": [
+        "boostName"
+      ],
+      "properties": {
+        "boostName": {
+          "$ref": "#/$defs/nonEmpty"
+        },
+        "originalPrice": {
+          "$ref": "#/$defs/americanPrice",
+          "description": "retail price before the boost."
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "injury": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "league",
+        "player",
+        "team",
+        "oldStatus",
+        "newStatus",
+        "changedAt",
+        "props"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/nonEmpty"
+        },
+        "league": {
+          "$ref": "#/$defs/nonEmpty"
+        },
+        "player": {
+          "$ref": "#/$defs/nonEmpty",
+          "description": "Player whose status changed."
+        },
+        "team": {
+          "$ref": "#/$defs/nonEmpty",
+          "description": "Team code, e.g. DET."
+        },
+        "oldStatus": {
+          "$ref": "#/$defs/nonEmpty",
+          "description": "\"Not listed\" when the player was not on the previous report."
+        },
+        "newStatus": {
+          "$ref": "#/$defs/nonEmpty",
+          "description": "Out, Doubtful, Questionable, Probable, Available, or Removed (dropped off the report)."
+        },
+        "changedAt": {
+          "$ref": "#/$defs/isoTime",
+          "description": "When the lab detected the change."
+        },
+        "props": {
+          "type": "array",
+          "description": "Affected props (the player and teammates the model expects to change).",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "market",
+              "repriced"
+            ],
+            "properties": {
+              "market": {
+                "$ref": "#/$defs/nonEmpty",
+                "description": "Display market incl. player, e.g. \"Jamal Murray points\"."
+              },
+              "line": {
+                "type": "number"
+              },
+              "bookPriceBefore": {
+                "$ref": "#/$defs/americanPrice",
+                "description": "retail over price before the news."
+              },
+              "bookPriceNow": {
+                "$ref": "#/$defs/americanPrice",
+                "description": "Latest retail over price we hold."
+              },
+              "repriced": {
+                "type": "boolean",
+                "description": "True once retail's line or price changed after the news."
+              }
+            }
+          }
+        }
+      }
+    },
+    "clvRow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "strategy",
+        "n",
+        "avgClvPct",
+        "beatClosePct"
+      ],
+      "properties": {
+        "strategy": {
+          "$ref": "#/$defs/nonEmpty"
+        },
+        "n": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Graded bets/paper trades (headline sample; thin closes excluded)."
+        },
+        "avgClvPct": {
+          "type": "number",
+          "description": "Mean CLV vs the no-vig close, percent."
+        },
+        "beatClosePct": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "updatedAt": {
+          "$ref": "#/$defs/isoTime"
+        },
+        "series": {
+          "type": "array",
+          "description": "Daily average CLV for charts, oldest first.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "date",
+              "avgClvPct",
+              "n"
+            ],
+            "properties": {
+              "date": {
+                "type": "string",
+                "format": "date"
+              },
+              "avgClvPct": {
+                "type": "number"
+              },
+              "n": {
+                "type": "integer",
+                "minimum": 1
+              }
+            }
+          }
+        },
+        "ciLowPct": {
+          "type": "number",
+          "description": "Lower bound of the 95% CI of avgClvPct."
+        },
+        "ciHighPct": {
+          "type": "number",
+          "description": "Upper bound of the 95% CI of avgClvPct."
+        },
+        "kind": {
+          "enum": [
+            "live",
+            "paper",
+            "backtest"
+          ],
+          "description": "Where the CLV sample comes from: live = real bets, paper = lab-flagged edges tracked without betting, backtest = historical/replay. A row never mixes kinds. Optional; until a consumer opts in, the lab puts the kind in the strategy name instead, e.g. \"edge_scan (backtest)\"."
+        }
+      }
+    },
+    "note": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "title",
+        "verdict",
+        "summary",
+        "date"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/nonEmpty"
+        },
+        "title": {
+          "$ref": "#/$defs/nonEmpty"
+        },
+        "verdict": {
+          "enum": [
+            "keep",
+            "cut",
+            "testing"
+          ]
+        },
+        "summary": {
+          "$ref": "#/$defs/nonEmpty"
+        },
+        "date": {
+          "type": "string",
+          "format": "date"
+        }
+      }
+    },
+    "reason": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Why the lab flagged it (drill-down). All fields optional.",
+      "properties": {
+        "sharpBook": {
+          "$ref": "#/$defs/nonEmpty",
+          "description": "Main sharp source behind the fair price, e.g. pinnacle, kalshi, polymarket, or consensus."
+        },
+        "sharpPrice": {
+          "$ref": "#/$defs/americanPrice",
+          "description": "That source's quoted price for the same selection at flag time (with vig)."
+        },
+        "lineMovement": {
+          "type": "array",
+          "description": "retail price history for this line, oldest first (changes only).",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "at",
+              "price"
+            ],
+            "properties": {
+              "at": {
+                "$ref": "#/$defs/isoTime"
+              },
+              "price": {
+                "$ref": "#/$defs/americanPrice"
+              }
+            }
+          }
+        },
+        "injuryContext": {
+          "$ref": "#/$defs/nonEmpty",
+          "description": "Injury news behind an injury_latency pick."
+        },
+        "notes": {
+          "$ref": "#/$defs/nonEmpty",
+          "description": "Free-text basis, e.g. fair-line sources and quality."
+        }
+      }
+    }
+  }
+}

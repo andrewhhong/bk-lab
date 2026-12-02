@@ -1,0 +1,29 @@
+{
+  "ts": "2026-12-02T17:00:00Z",
+  "rows": [
+    {
+      "league": "nba",
+      "event": "MEM @ DET",
+      "sport": "basketball",
+      "start_time": "2026-12-03T00:00:00Z",
+      "home": "DET",
+      "away": "MEM",
+      "source_event_id": "sample-mem-det",
+      "market": "moneyline",
+      "selection": "DET",
+      "price_decimal": 1.4016
+    },
+    {
+      "league": "nba",
+      "event": "MEM @ DET",
+      "sport": "basketball",
+      "start_time": "2026-12-03T00:00:00Z",
+      "home": "DET",
+      "away": "MEM",
+      "source_event_id": "sample-mem-det",
+      "market": "moneyline",
+      "selection": "MEM",
+      "price_decimal": 3.15
+    }
+  ]
+}

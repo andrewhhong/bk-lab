@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- bk-lab odds snapshots every 10 minutes. NOT installed automatically; see scripts/README.md. -->
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>io.bk-lab.snapshot</string>
+  <key>ProgramArguments</key>
+  <array><string>/bin/bash</string><string>__REPO__/scripts/snapshot.sh</string></array>
+  <key>StartInterval</key><integer>600</integer>
+  <key>RunAtLoad</key><true/>
+  <key>LowPriorityIO</key><true/>
+  <key>Nice</key><integer>10</integer>
+  <key>StandardErrorPath</key><string>__REPO__/data/logs/launchd-snapshot.err</string>
+</dict>
+</plist>

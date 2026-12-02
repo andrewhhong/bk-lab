@@ -1,0 +1,127 @@
+{
+ "KXNBAGAME": [
+  {
+   "event_ticker": "KXNBAGAME-26DEC02DENPHI",
+   "markets": [
+    {
+     "event_ticker": "KXNBAGAME-26DEC02DENPHI",
+     "no_ask_dollars": "0.4600",
+     "no_bid_dollars": "0.4400",
+     "status": "active",
+     "ticker": "KXNBAGAME-26DEC02DENPHI-DEN",
+     "title": "Denver wins",
+     "volume_fp": "1500.00",
+     "yes_ask_dollars": "0.5500",
+     "yes_bid_dollars": "0.5400",
+     "yes_sub_title": "Denver"
+    },
+    {
+     "event_ticker": "KXNBAGAME-26DEC02DENPHI",
+     "no_ask_dollars": "0.5500",
+     "no_bid_dollars": "0.5400",
+     "status": "active",
+     "ticker": "KXNBAGAME-26DEC02DENPHI-PHI",
+     "title": "Philadelphia wins",
+     "volume_fp": "1500.00",
+     "yes_ask_dollars": "0.4600",
+     "yes_bid_dollars": "0.4400",
+     "yes_sub_title": "Philadelphia"
+    }
+   ],
+   "series_ticker": "KXNBAGAME",
+   "title": "Denver vs Philadelphia"
+  }
+ ],
+ "KXNBAPTS": [
+  {
+   "event_ticker": "KXNBAPTS-26DEC02DENPHI",
+   "markets": [
+    {
+     "event_ticker": "KXNBAPTS-26DEC02DENPHI",
+     "floor_strike": 9.5,
+     "no_ask_dollars": "0.1500",
+     "no_bid_dollars": "0.1300",
+     "status": "active",
+     "ticker": "KXNBAPTS-26DEC02DENPHI-PHIAEXAMPLE1-10",
+     "title": "Alex Example: 10+ points",
+     "volume_fp": "22.00",
+     "yes_ask_dollars": "0.8700",
+     "yes_bid_dollars": "0.8500",
+     "yes_sub_title": "Alex Example: 10+"
+    }
+   ],
+   "series_ticker": "KXNBAPTS",
+   "title": "Denver vs Philadelphia"
+  }
+ ],
+ "KXNBASPREAD": [
+  {
+   "event_ticker": "KXNBASPREAD-26DEC02DENPHI",
+   "markets": [
+    {
+     "event_ticker": "KXNBASPREAD-26DEC02DENPHI",
+     "floor_strike": 3.5,
+     "no_ask_dollars": "0.6000",
+     "no_bid_dollars": "0.5800",
+     "status": "active",
+     "ticker": "KXNBASPREAD-26DEC02DENPHI-PHI4",
+     "title": "Philadelphia wins by over 3.5 points",
+     "volume_fp": "1500.00",
+     "yes_ask_dollars": "0.4200",
+     "yes_bid_dollars": "0.4000",
+     "yes_sub_title": "Philadelphia wins by over 3.5 points"
+    },
+    {
+     "event_ticker": "KXNBASPREAD-26DEC02DENPHI",
+     "floor_strike": 6.5,
+     "no_ask_dollars": "0.7200",
+     "no_bid_dollars": "0.7000",
+     "status": "active",
+     "ticker": "KXNBASPREAD-26DEC02DENPHI-PHI7",
+     "title": "Philadelphia wins by over 6.5 points",
+     "volume_fp": "1500.00",
+     "yes_ask_dollars": "0.3000",
+     "yes_bid_dollars": "0.2800",
+     "yes_sub_title": "Philadelphia wins by over 6.5 points"
+    }
+   ],
+   "series_ticker": "KXNBASPREAD",
+   "title": "Denver vs Philadelphia"
+  }
+ ],
+ "KXNBATOTAL": [
+  {
+   "event_ticker": "KXNBATOTAL-26DEC02DENPHI",
+   "markets": [
+    {
+     "event_ticker": "KXNBATOTAL-26DEC02DENPHI",
+     "floor_strike": 225.5,
+     "no_ask_dollars": "0.4900",
+     "no_bid_dollars": "0.4700",
+     "status": "active",
+     "ticker": "KXNBATOTAL-26DEC02DENPHI-225",
+     "title": "Full Game: Over 225.5 points scored",
+     "volume_fp": "1500.00",
+     "yes_ask_dollars": "0.5300",
+     "yes_bid_dollars": "0.5100",
+     "yes_sub_title": "Over 225.5 points"
+    },
+    {
+     "event_ticker": "KXNBATOTAL-26DEC02DENPHI",
+     "floor_strike": 230.5,
+     "no_ask_dollars": "0.6700",
+     "no_bid_dollars": "0.6500",
+     "status": "active",
+     "ticker": "KXNBATOTAL-26DEC02DENPHI-230",
+     "title": "Full Game: Over 230.5 points scored",
+     "volume_fp": "1500.00",
+     "yes_ask_dollars": "0.3500",
+     "yes_bid_dollars": "0.3300",
+     "yes_sub_title": "Over 230.5 points"
+    }
+   ],
+   "series_ticker": "KXNBATOTAL",
+   "title": "Denver vs Philadelphia"
+  }
+ ]
+}

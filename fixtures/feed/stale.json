@@ -1,0 +1,102 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-02T18:00:00Z",
+  "suggestions": [
+    {
+      "id": "es_3f9a1c2d4b5e6f70",
+      "league": "nba",
+      "game": "DAL @ ORL",
+      "startsAt": "2026-12-03T00:00:00Z",
+      "market": "total",
+      "selection": "Under 219.5",
+      "bookPrice": -110,
+      "fairPrice": -115,
+      "evPct": 2.1,
+      "stake": 5,
+      "strategy": "edge_scan",
+      "flaggedAt": "2026-12-02T16:42:00Z",
+      "status": "gone",
+      "goneAt": "2026-12-02T17:55:00Z",
+      "reason": {
+        "sharpBook": "polymarket",
+        "sharpPrice": -117,
+        "lineMovement": [
+          {
+            "at": "2026-12-02T14:10:00Z",
+            "price": -115
+          },
+          {
+            "at": "2026-12-02T16:42:00Z",
+            "price": -110
+          }
+        ],
+        "notes": "consensus[polymarket] exact; quality=exchange"
+      }
+    }
+  ],
+  "boosts": [
+    {
+      "id": "boost_1764712800",
+      "league": "nba",
+      "game": "DEN @ PHI",
+      "startsAt": "2026-12-03T00:00:00Z",
+      "market": "moneyline",
+      "selection": "PHI",
+      "bookPrice": 255,
+      "fairPrice": 212,
+      "evPct": 13.6,
+      "stake": 10,
+      "strategy": "boost",
+      "flaggedAt": "2026-12-02T17:00:00Z",
+      "status": "live",
+      "boostName": "30% Profit Boost: NBA moneyline",
+      "originalPrice": 196
+    }
+  ],
+  "injuries": [],
+  "clv": [
+    {
+      "strategy": "edge_scan",
+      "n": 42,
+      "avgClvPct": 1.2,
+      "beatClosePct": 57.1,
+      "updatedAt": "2026-12-02T14:00:00Z"
+    },
+    {
+      "strategy": "manual",
+      "n": 118,
+      "avgClvPct": -0.4,
+      "beatClosePct": 48.3
+    }
+  ],
+  "notes": [
+    {
+      "id": "note-clv-metric",
+      "title": "CLV vs sharp close is the scorecard",
+      "verdict": "keep",
+      "summary": "Backtest on 73k soccer retail prices: realized ROI tracked CLV about 1:1. All strategies are judged by CLV, not short-run P&L.",
+      "date": "2026-12-02"
+    },
+    {
+      "id": "note-edge-scan",
+      "title": "retail vs fair-line edge scan",
+      "verdict": "testing",
+      "summary": "Soccer backtest: 2%+ flags kept +1.35% CLV (t=3.6) but only ~28% of the flagged edge survived to the close. Paper-trading retail until ~300 graded flags.",
+      "date": "2026-12-02"
+    },
+    {
+      "id": "note-boosts",
+      "title": "Profit boosts",
+      "verdict": "keep",
+      "summary": "Exact math against the fair line; labelled promos are exempt from retail's odds-discrepancy voids. Account-safe channel.",
+      "date": "2026-12-02"
+    },
+    {
+      "id": "note-arbs",
+      "title": "Arbs and middles",
+      "verdict": "cut",
+      "summary": "Very low feasibility on a single book.",
+      "date": "2026-12-02"
+    }
+  ]
+}
