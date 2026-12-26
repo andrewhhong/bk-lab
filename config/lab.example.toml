@@ -23,8 +23,53 @@ min_edge = 0.02
 max_alerts_per_day = 5
 max_book_age_min = 20
 require_quality = ["sharp", "exchange"]
-max_decimal = 3.0
+max_decimal = 3.0                   # longshot cap (+200): nothing above it is flagged
+watch_min_edge = 0.01               # near-edges from here up are paper-logged as edge_watch; never alerted
 target_books = ["retail"]
+# EV bars by pick class (docs/status/2026-12-25-profitability-upgrades.md). min_edge above is the core bar:
+# near-even / favourite straights. A pick must clear the highest bar that applies to it; one at or above the watch
+# floor that misses its bar stays on the watchlist (paper-logged, never alerted).
+prop_under_min_edge = 0.015         # prop Unders on a sharp (Pinnacle) fair: the one class below the core bar
+prop_over_min_edge = 0.05           # prop Overs
+team_total_under_min_edge = 0.05    # team-total Unders
+longshot_decimal = 2.20             # prices above +120 are longshots ...
+longshot_min_edge = 0.0325          # ... and need 3.25% (max_decimal above still caps them at +200)
+boost_min_edge = 0.0325             # boosts / promos need 3.25% to be published
+dual_devig = true                   # the bar is judged on min(EV_power, EV_multiplicative), not one de-vig method
+# true holds picks whose fair has no sharp-book price behind it at the watch tier (hold "exchange_only").
+edge_requires_sharp = false
+# injury_latency (model fairs right after injury news) is retired as a source of picks. true restores it.
+enable_injury_latency = false
+# Props in a game with material injury news in the last N minutes are held at the watch tier: the sharp prop line
+# needs time to reprice, so an edge against it right after news is usually a stale fair. 0 turns the guard off.
+injury_news_guard_min = 40
+# Yes-only scorer props (anytime touchdown / goalscorer: the over side of scorer_markets) are paper-only while false.
+enable_scorer_props = false
+scorer_markets = ["player_touchdowns", "player_goals"]
+
+# Time-of-day EV floors (America/New_York wall clock, "HH:MM", start inclusive / end exclusive; follows DST). While
+# a sweep is open a pick needs max(its class bar, min_edge); picks between the two are deferred (watch tier) and
+# become edges once the window closes if they still clear their class bar. Delete this table to judge every hour
+# on the class bars alone.
+[scan.sweeps.morning]
+start_et = "05:00"
+end_et = "16:00"
+min_edge = 0.0325
+
+# Kalshi-exact exchange-fair pilot: spreads / totals priced off an exact Kalshi line with no sharp-book price behind
+# them. While enabled, qualifying picks are logged under strategy "kalshi_exact_pilot" with paper_trades.pilot = tag
+# at a flat stake, until max_picks distinct picks are tagged. It lifts the exchange-only hold and no other (an open
+# sweep's floor and the other holds still apply), so it needs scan.edge_requires_sharp = true to have picks to tag.
+# Off by default: turning it on publishes exchange-only picks as actionable.
+[kalshi_pilot]
+enabled = false
+tag = "kalshi_exact_100"
+min_edge = 0.0325
+max_decimal = 2.20      # +120
+stake = 5.0
+max_picks = 100
+leagues = ["nba"]
+markets = ["spread", "total"]
 
 [retail]
 book = "retail"

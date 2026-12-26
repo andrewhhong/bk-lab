@@ -5,6 +5,8 @@ __pycache__/
 .env
 .env.*
 data/
+# local audit reports: never commit
+reports/
 *.duckdb
 *.duckdb.wal
 *.log

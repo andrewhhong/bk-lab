@@ -181,8 +181,23 @@ def fair_lines(con, event_key: str, as_of: dt.datetime | None = None, *, method:
                max_age_min: float = 30.0, max_spread: float = 0.06, include_alternates: bool = False,
                apply_over_tax: bool = True) -> list[FairLine]:
     """All fair lines for an event (canonical or source key) as of `as_of` (default: now)."""
+    rows = event_rows(con, event_key, as_of, max_age_min=max_age_min, include_alternates=include_alternates)
+    return build_fair_lines(rows, event_key, method=method, method_3way=method_3way, max_spread=max_spread,
+                            apply_over_tax=apply_over_tax)
+
+
+def event_rows(con, event_key: str, as_of: dt.datetime | None = None, *, max_age_min: float = 30.0,
+               include_alternates: bool = False) -> list[dict]:
+    """The point-in-time rows fair lines are built from. Fetch once, then build_fair_lines per de-vig method."""
     as_of = as_of or dt.datetime.now(dt.UTC)
-    rows = [r for r in latest_rows(con, _keys(con, event_key), as_of, max_age_min) if include_alternates or not r["is_alternate"]]
+    return [r for r in latest_rows(con, _keys(con, event_key), as_of, max_age_min)
+            if include_alternates or not r["is_alternate"]]
+
+
+def build_fair_lines(rows: list[dict], event_key: str, *, method: str = "power", method_3way: str = "shin",
+                     max_spread: float = 0.06, apply_over_tax: bool = True) -> list[FairLine]:
+    """Fair lines from rows already fetched (event_rows). `method` de-vigs 2-way sportsbook markets, `method_3way`
+    3-way ones; exchange mids are not de-vigged, so they are the same under every method."""
     if not rows:
         return []
     _, _, ta, tb = split_key(event_key)

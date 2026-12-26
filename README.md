@@ -30,6 +30,27 @@ uv run bk stats
 
 Layout: `src/bk_lab/{ingest,books,fair,scan,models,backtest,clv}`, example config in `config/lab.example.toml`, jobs in `scripts/`, research write-ups in `docs/research/`.
 
+## Edge rules
+
+The scanner does not treat every +2% price the same. Each pick is judged against an EV bar for its class, on the
+weakest of the consensus, power and multiplicative de-vig EVs:
+
+| pick | bar |
+|---|---|
+| near-even and favourite straights | +2.0% |
+| prop Unders on a sharp fair | +1.5% |
+| longshots above +120, and boosts | +3.25% |
+| prop Overs and team-total Unders | +5.0% |
+
+A pick that reaches the watch floor but fails a rule is paper-logged on the watchlist with the reason and is never
+alerted. The other rules: a morning-through-afternoon window (05:00 to 16:00 ET, daylight-saving aware) that defers
+2.0% to 3.25% straights to the evening, a 40-minute hold on props after injury news in that game, yes-only scorer
+props paused, and model-fair picks right after injury news retired. A Kalshi-exact exchange-fair pilot is included
+and off by default. Every threshold is a key in `config/lab.toml`; the details are in
+[docs/status/2026-12-25-profitability-upgrades.md](docs/status/2026-12-25-profitability-upgrades.md).
+
+These are research settings, not advice, and they do not make any pick a sure thing.
+
 ## Data sources and terms
 
 Built-in ingest adapters call **public, unauthenticated** endpoints (Pinnacle guest API, Kalshi, Polymarket, ESPN, official NBA injury PDFs, football-data.co.uk). Please respect each provider's terms of use, rate limits, and robots rules. The HTTP client identifies itself and spaces requests; do not raise volume without checking the source's ToS.

@@ -28,7 +28,8 @@ NOTES_PATH = config.ROOT / "config" / "feed_notes.json"
 MAX_BYTES = 512 * 1024
 SCHEMA_VERSION = 1
 SUGGESTION_STRATEGIES = ("edge_scan", "injury_latency")
-WATCH_STRATEGY = "edge_watch"  # 1-2% near-edges; published only when feed.emit_tier is on (tier = "watch")
+WATCH_STRATEGY = "edge_watch"  # near-edges and held picks; published only when feed.emit_tier is on (tier = "watch")
+PILOT_STRATEGY = "kalshi_exact_pilot"  # scan.edges.PILOT_STRATEGY; published only while kalshi_pilot.enabled
 MAX_SUGGESTIONS = 200
 STAT_NAMES = {"player_points": "points", "player_rebounds": "rebounds", "player_assists": "assists",
               "player_threes": "threes", "player_pra": "pts+reb+ast"}
@@ -179,9 +180,13 @@ def _reason(con, t: dict, now: dt.datetime) -> dict:
 
 
 def suggestions(con, cfg: config.Config, now: dt.datetime, lookback_h: float = 24) -> list[dict]:
-    """Every flagged edge (>= scan.min_edge) from the last `lookback_h`, ranked by EV: live first, then gone, each
-    by evPct descending. With feed.emit_tier on, each row carries tier edge|watch and the 1-2% watchlist is added."""
-    strategies = SUGGESTION_STRATEGIES + ((WATCH_STRATEGY,) if cfg.feed.emit_tier else ())
+    """Every flagged edge (>= its EV bar, scan/bars.py) from the last `lookback_h`, ranked by EV: live first, then
+    gone, each by evPct descending. With feed.emit_tier on, each row carries tier edge|watch and the watchlist
+    (near-edges and held picks) is added. injury_latency rows are published only while scan.enable_injury_latency
+    is on (retired by default), the Kalshi-exact pilot's only while kalshi_pilot.enabled."""
+    strategies = tuple(st for st in SUGGESTION_STRATEGIES if st != "injury_latency" or cfg.scan.enable_injury_latency)
+    strategies += (PILOT_STRATEGY,) if cfg.kalshi_pilot.enabled else ()
+    strategies += (WATCH_STRATEGY,) if cfg.feed.emit_tier else ()
     rows = _q(con, f"""SELECT * FROM paper_trades WHERE strategy IN ({",".join("?" * len(strategies))})
                        AND flagged_at >= ? ORDER BY edge DESC NULLS LAST, flagged_at DESC LIMIT 500""",
               [*strategies, now - dt.timedelta(hours=lookback_h)])
@@ -218,8 +223,9 @@ def boosts(con, cfg: config.Config, now: dt.datetime, lookback_h: float = 24) ->
     for a in _q(con, "SELECT * FROM alerts WHERE kind = 'boost' AND created_at >= ? ORDER BY created_at DESC",
                 [now - dt.timedelta(hours=lookback_h)]):
         p = json.loads(a["payload"])
-        if not p.get("ev_independent") or p["ev_independent"] <= 0 or not p.get("fair_prob_independent"):
-            continue  # only +EV boosts
+        if (not p.get("ev_independent") or p["ev_independent"] <= 0 or not p.get("fair_prob_independent")
+                or p["ev_independent"] < cfg.scan.boost_min_edge):
+            continue  # only +EV boosts that clear the boost bar
         legs = p.get("legs", [])
         key = next((leg.get("event_key") for leg in legs if leg.get("event_key")), None)
         game, start = _event_info(con, key) if key else (" + ".join(leg["description"] for leg in legs)[:120], None)

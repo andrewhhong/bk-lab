@@ -171,6 +171,18 @@ MIGRATIONS = [
     "ALTER TABLE bet_log ADD COLUMN IF NOT EXISTS clv_pp DOUBLE",
     "ALTER TABLE bet_log ADD COLUMN IF NOT EXISTS close_quality VARCHAR",
     "ALTER TABLE bet_log ADD COLUMN IF NOT EXISTS close_basis VARCHAR",
+    # EV-bar bookkeeping (docs/status/2026-12-25-profitability-upgrades.md). All additive: existing rows keep every
+    # value and read NULL here.
+    # start_time: the event's start as known at the flag
+    "ALTER TABLE paper_trades ADD COLUMN IF NOT EXISTS start_time TIMESTAMPTZ",
+    # EV at the flagged price with every sportsbook in the fair de-vigged by one method (scan/bars.py); NULL when
+    # that fair could not be built (model fairs). Shin equals additive on two-way markets.
+    "ALTER TABLE paper_trades ADD COLUMN IF NOT EXISTS ev_mult DOUBLE",
+    "ALTER TABLE paper_trades ADD COLUMN IF NOT EXISTS ev_power DOUBLE",
+    "ALTER TABLE paper_trades ADD COLUMN IF NOT EXISTS ev_shin DOUBLE",
+    # why a pick at/above the watch floor was not an edge when flagged (bars.HOLDS); NULL for edges / pilot picks
+    "ALTER TABLE paper_trades ADD COLUMN IF NOT EXISTS hold_reason VARCHAR",
+    "ALTER TABLE paper_trades ADD COLUMN IF NOT EXISTS pilot VARCHAR",  # pilot cohort tag, e.g. kalshi_exact_100
 ]
 
 
@@ -183,6 +195,19 @@ def connect(path: Path | str) -> duckdb.DuckDBPyConnection:
     for m in MIGRATIONS:
         con.execute(m)
     return con
+
+
+def backfill_start_times(con: duckdb.DuckDBPyConnection) -> int:
+    """Fill paper_trades.start_time for rows logged before the column existed, from the snapshots of the same event
+    (the sharp anchor's start when there is one). Only NULLs are written, so it is safe to re-run. Returns rows filled."""
+    n = con.execute("""
+        WITH starts AS (
+            SELECT event_key, coalesce(min(start_time) FILTER (WHERE source = 'pinnacle'), min(start_time)) AS st
+            FROM odds_snapshots WHERE start_time IS NOT NULL GROUP BY 1)
+        UPDATE paper_trades SET start_time = starts.st FROM starts
+        WHERE paper_trades.start_time IS NULL AND paper_trades.event_key = starts.event_key
+        RETURNING 1""").fetchall()
+    return len(n)
 
 
 def insert_prices(con: duckdb.DuckDBPyConnection, rows: Iterable[PriceRow]) -> int:

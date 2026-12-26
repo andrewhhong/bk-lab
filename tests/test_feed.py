@@ -87,9 +87,11 @@ def test_boost_and_injury_sections(con):
     con.execute(ni.DDL)
     ch = ni._change(con, NOW, "nba_report", dt.date(2026, 12, 2), "BBB@AAA", "AAA", "Xavier Star",
                     None, "Out", "Injury", "")
-    injury.process_changes(con, [ch], config.Config())
+    cfg = config.Config()
+    cfg.scan.enable_injury_latency = True  # retired by default (2026-12-25); this test covers the opt-in path
+    injury.process_changes(con, [ch], cfg)
     injury.log_latency(con, now=NOW + dt.timedelta(hours=1))
-    doc = feed.build(con, config.Config(), NOW + dt.timedelta(hours=1))
+    doc = feed.build(con, cfg, NOW + dt.timedelta(hours=1))
     assert feed.validate(doc) == []
     assert [b["id"] for b in doc["boosts"]] == ["boost_1"]  # -EV boost excluded
     b = doc["boosts"][0]

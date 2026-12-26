@@ -204,7 +204,8 @@ def book_import_cmd():
 def scan_cmd(as_json: bool = typer.Option(False, "--json"),
              scheduled: bool = typer.Option(False, "--scheduled",
                                             help="job mode: paper-log + refresh feed only; no alerts, no push")):
-    """Scan retail prices vs fair; paper-log every edge (and 1-2% near-edges); print new (capped) alerts for the operator."""
+    """Scan retail prices vs fair; paper-log every edge (plus near-edges and held picks); print new (capped) alerts
+    for the operator."""
     import json
     from dataclasses import asdict
 
@@ -216,23 +217,33 @@ def scan_cmd(as_json: bool = typer.Option(False, "--json"),
     stats: dict = {}
     flags, watch = edges.scan_tiers(con, cfg, stats=stats)
     new = edges.record(con, flags, cfg, alert=not scheduled)
+    pilot = stats.pop("pilot", [])
+    pilot_new = edges.record_pilot(con, pilot, cfg, alert=not scheduled)  # own strategy + tag; full cohort -> watch
     edges.record_watch(con, watch)
     _refresh_feed(con, push=not scheduled)
     cov = " ".join(f"{lg}:{g}={v[1]}/{v[0]}" for lg, gs in sorted(stats["by_league"].items())
                    for g, v in sorted(gs.items()))
     summary = (f"scan: {len(flags)} edges, {len(watch)} watch; retail prices matched/fresh {stats['book_matched']}/"
-               f"{stats['book_fresh']} [{cov}]")
+               f"{stats['book_fresh']} [{cov}]"
+               + (f"; held at watch {' '.join(f'{k}={v}' for k, v in sorted(stats['holds'].items()))}"
+                  if stats.get("holds") else "")
+               + (f"; pilot {cfg.kalshi_pilot.tag} {len(pilot)}" if pilot else ""))
     if scheduled:
         typer.echo(f"{dt.datetime.now(dt.UTC):%FT%TZ} {summary} (scheduled: no alerts)")
         return
     if as_json:
         typer.echo(json.dumps({"n_flags": len(flags), "n_watch": len(watch), "coverage": stats,
-                               "alerts": [asdict(f) for f in new]}, indent=1, default=str))
+                               "alerts": [asdict(f) for f in new],
+                               "pilot": {"tag": cfg.kalshi_pilot.tag, "n_flags": len(pilot),
+                                         "alerts": [asdict(f) for f in pilot_new]}}, indent=1, default=str))
     else:
         typer.echo(edges.to_markdown(new, len(flags)))
+        if pilot:
+            typer.echo(edges.to_markdown(pilot_new, len(pilot), f"Kalshi-exact pilot alerts [{cfg.kalshi_pilot.tag}]",
+                                         f"; flat ${cfg.kalshi_pilot.stake:g}, exchange fair, no sharp-book price"))
         typer.echo(summary)
-        typer.echo(f"watchlist: {len(watch)} near-edges ({cfg.scan.watch_min_edge:.0%}-{cfg.scan.min_edge:.0%} EV)"
-                   " paper-logged as edge_watch; never alerted")
+        typer.echo(f"watchlist: {len(watch)} near-edges and held picks (from {cfg.scan.watch_min_edge:.0%} EV; reasons"
+                   " above) paper-logged as edge_watch; never alerted")
 
 
 def _parse_leg(con, spec: str, league: str | None):
@@ -303,11 +314,19 @@ def boost_cmd(
     ev = bst.evaluate(dec, boost / 100 if boost > 1 else boost, legs, max_stake, same_game,
                       cfg.sizing.bankroll, cfg.sizing.kelly_fraction, cfg.sizing.min_stake,
                       cfg.sizing.max_stake)
+    if 0 < ev.ev_independent < cfg.scan.boost_min_edge:
+        ev.notes.append(f"EV is under the {cfg.scan.boost_min_edge:.2%} boost bar: pass (not published to the feed)")
     con.execute("INSERT INTO alerts VALUES (?,?,?,?,?,?) ON CONFLICT DO NOTHING",
                 [f"boost_{dt.datetime.now(dt.UTC).timestamp():.0f}", dt.datetime.now(dt.UTC), "boost",
                  legs[0].event_key, ev.ev_independent, json.dumps(asdict(ev) | {"name": name}, default=str)])
     typer.echo(json.dumps(asdict(ev), indent=1, default=str) if as_json else bst.to_markdown(ev))
     _refresh_feed(con)
+
+
+@app.command("backfill-start-times")
+def backfill_start_times_cmd():
+    """Fill paper_trades.start_time for rows logged before the column existed (from stored snapshots; NULLs only)."""
+    typer.echo(f"start_time filled on {db.backfill_start_times(_con())} paper trades")
 
 
 @app.command("boxscores")

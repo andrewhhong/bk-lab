@@ -30,6 +30,8 @@ COLS = ["game_date", "game_time", "matchup", "team", "player", "status", "reason
 HEADER_WORDS = {"Game": None, "Matchup": "matchup", "Team": "team", "Player": "player", "Current": "status",
                 "Reason": "reason"}
 STATUSES = {"Out", "Doubtful", "Questionable", "Probable", "Available"}
+LEAGUE = "nba"  # injury_changes.team_code is an NBA code; other leagues reuse the same three letters
+IN_DOUBT = {"Out", "Doubtful", "Questionable"}
 
 DDL = """
 CREATE TABLE IF NOT EXISTS injury_reports (
@@ -198,6 +200,33 @@ def _change(con, ts, source, gd, matchup, team, player, old, new, reason, note) 
                 [cid, ts, source, gd, matchup, team, player, old, new, reason, note])
     return {"change_id": cid, "detected_at": ts, "source": source, "game_date": gd, "team_code": team,
             "player": player, "old_status": old, "new_status": new, "reason": reason}
+
+
+def is_material(old: str | None, new: str | None) -> bool:
+    """A status change that moves prop prices: the player was, or now is, Out / Doubtful / Questionable. Shuffles
+    among Probable / Available / not listed are not."""
+    return old != new and (old in IN_DOUBT or new in IN_DOUBT)
+
+
+def recent_news(con, now: dt.datetime, window_min: float) -> list[tuple[str, dt.date | None, dt.datetime]]:
+    """(team_code, game_date, detected_at) for every material status change detected in (now - window_min, now]:
+    report changes that pass is_material, and every beat-writer note (a note carries no previous status).
+    game_date is None for a note: import_notes stores the ET day the note was written, not a game's date, so a
+    late-evening note about tomorrow's game would never match that game. None means the team's next game(s).
+    Point-in-time: nothing detected after `now` is returned. Empty when no injury job has run yet (no table)."""
+    if window_min <= 0 or not con.execute(
+            "SELECT 1 FROM information_schema.tables WHERE table_name = 'injury_changes'").fetchone():
+        return []
+    rows = con.execute(
+        """SELECT team_code, game_date, detected_at, old_status, new_status, source FROM injury_changes
+           WHERE detected_at > ? AND detected_at <= ? AND team_code IS NOT NULL""",
+        [now - dt.timedelta(minutes=window_min), now]).fetchall()
+    out = []
+    for team, day, at, old, new, source in rows:
+        note = (source or "").startswith("note:")
+        if note or is_material(old, new):
+            out.append((team, None if note else day, at))
+    return out
 
 
 def fetch_latest(con, client=None, now: dt.datetime | None = None, cache_dir: Path | None = None) -> list[dict]:

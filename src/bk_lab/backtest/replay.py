@@ -24,6 +24,9 @@ DDL = """CREATE TABLE IF NOT EXISTS backtest_trades (
     price_taken DOUBLE, fair_prob_at_bet DOUBLE, fair_source VARCHAR, edge DOUBLE, stake DOUBLE, bet_id VARCHAR,
     close_fair_prob DOUBLE, clv DOUBLE, clv_pp DOUBLE, close_quality VARCHAR, close_basis VARCHAR,
     result VARCHAR DEFAULT 'pending', pnl DOUBLE, notes VARCHAR, PRIMARY KEY (trade_id))"""
+# same bookkeeping columns as paper_trades (db.MIGRATIONS), so a replay can judge the de-vig rule too
+MIGRATIONS = [f"ALTER TABLE backtest_trades ADD COLUMN IF NOT EXISTS {c}" for c in (
+    "start_time TIMESTAMPTZ", "ev_mult DOUBLE", "ev_power DOUBLE", "ev_shin DOUBLE")]
 
 
 def replay_times(con, start: dt.datetime, end: dt.datetime) -> list[dt.datetime]:
@@ -35,6 +38,8 @@ def replay_times(con, start: dt.datetime, end: dt.datetime) -> list[dt.datetime]
 def run(con, cfg: Config, start: dt.datetime, end: dt.datetime, times: list[dt.datetime] | None = None,
         strategy: str = "edge_scan", run_id: str | None = None, grade: bool = True) -> dict:
     con.execute(DDL)
+    for m in MIGRATIONS:
+        con.execute(m)
     run_id = run_id or f"bt_{uuid.uuid4().hex[:8]}"
     cfg = copy.deepcopy(cfg)
     seen: set[tuple] = set()
@@ -48,11 +53,12 @@ def run(con, cfg: Config, start: dt.datetime, end: dt.datetime, times: list[dt.d
             con.execute(
                 """INSERT INTO backtest_trades (run_id, trade_id, flagged_at, strategy, league, event_key, market,
                        period, participant, selection_code, line, book, price_taken, fair_prob_at_bet, fair_source,
-                       edge, stake, notes) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+                       edge, stake, notes, start_time, ev_mult, ev_power, ev_shin)
+                   VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
                 [run_id, f"{run_id}:{f.trade_id}", t, strategy, f.league, f.event_key, f.market, f.period,
                  f.participant, f.selection, f.line, "retail", f.book_decimal, f.fair_prob,
                  f"consensus[{','.join(f.fair_books)}] {f.fair_basis}", f.edge, f.stake,
-                 f"quality={f.fair_quality}"])
+                 f"quality={f.fair_quality}", f.start_time, f.ev_mult, f.ev_power, f.ev_shin])
             n += 1
     out = {"run_id": run_id, "flags": n}
     if grade:

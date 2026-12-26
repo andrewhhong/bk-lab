@@ -7,6 +7,13 @@ itself). Paper trades (strategy "injury_latency") are logged when a retail price
 
 Latency log: for each change, for each affected teammate prop at each book, the first observed line/price
 change after detection. Resolution is limited by snapshot/drop cadence; that's recorded per row.
+
+RETIRED as a source of picks (docs/status/2026-12-25-profitability-upgrades.md): a model fair right after injury
+news overstated the win probability and the flags lost to the close on paper. With scan.enable_injury_latency off
+(the default) process_changes logs no paper trades and its alerts are context only (teammate projections, the
+latency log and the feed's injuries[] keep working). The edge scanner goes the other way after news: it holds props
+in the affected game for scan.injury_news_guard_min (scan/edges.py). True restores the picks, judged by the same
+EV bars as the scanner (scan/bars.py).
 """
 
 from __future__ import annotations
@@ -21,6 +28,7 @@ from bk_lab.config import Config
 from bk_lab.ingest.base import ET
 from bk_lab.models.redistribution import Projection, redistribute
 from bk_lab.names import norm_player
+from bk_lab.scan import bars
 
 OUT_STATUSES = {"Out", "Doubtful"}
 PROP_STATS = {"player_points": "pts", "player_rebounds": "reb", "player_assists": "ast", "player_threes": "fg3m",
@@ -112,8 +120,11 @@ def prop_views(con, proj: Projection, detected_at: dt.datetime, lookback_h: floa
 
 def process_changes(con, changes: list[dict], cfg: Config, min_delta_pts: float = 1.5,
                     min_delta_min: float = 3.0) -> list[dict]:
-    """Build alerts for out/return changes; paper-log +EV retail props (by model). Returns alert payloads."""
+    """Build alerts for out/return changes. Returns alert payloads. Only with scan.enable_injury_latency on are the
+    +EV retail props (by model) paper-logged as injury_latency picks and the alert marked actionable; off, the alert
+    is context only."""
     con.execute(DDL)
+    live = cfg.scan.enable_injury_latency
     alerts = []
     for ch in changes:
         direction = direction_of(ch.get("old_status"), ch.get("new_status"))
@@ -124,7 +135,8 @@ def process_changes(con, changes: list[dict], cfg: Config, min_delta_pts: float 
                  if abs(p.delta["pts"]) >= min_delta_pts or abs(p.delta["min"]) >= min_delta_min]
         if not projs:
             continue
-        payload = {"change": {k: str(v) for k, v in ch.items()}, "direction": direction, "teammates": []}
+        payload = {"change": {k: str(v) for k, v in ch.items()}, "direction": direction, "actionable": live,
+                   "teammates": []}
         for p in projs[:6]:
             views = prop_views(con, p, ch["detected_at"])
             payload["teammates"].append({
@@ -133,26 +145,30 @@ def process_changes(con, changes: list[dict], cfg: Config, min_delta_pts: float 
                 "projection": {k: round(v, 1) for k, v in p.projection.items()}, "notes": p.notes,
                 "props": [asdict(v) for v in views]})
             for v in views:
-                if v.model_edge is not None and v.model_edge >= cfg.scan.min_edge and v.best_side:
-                    price = v.book_over if v.best_side == "over" else v.book_under
+                if not live or v.model_edge is None or not v.best_side:
+                    continue
+                price = v.book_over if v.best_side == "over" else v.book_under
+                # a model fair has no de-vig behind it: the pick's class bar is judged on the model EV alone
+                bar = bars.class_bar(cfg.scan, v.market, v.best_side, price, "model")
+                if v.model_edge >= bar.min_edge:
                     pm = v.model_p_over if v.best_side == "over" else 1 - v.model_p_over
                     st = sizing.size(pm, price, cfg.sizing.bankroll, cfg.sizing.kelly_fraction,
                                      cfg.sizing.min_stake, cfg.sizing.max_stake)
                     tid = "inj_" + hashlib.sha1(f"{ch['change_id']}|{p.player}|{v.market}|{v.line}|{v.best_side}"
                                                 .encode()).hexdigest()[:16]
                     event_key = con.execute(
-                        """SELECT event_key FROM odds_snapshots WHERE market=? AND line=? AND event_key LIKE ?
-                           ORDER BY ts DESC LIMIT 1""", [v.market, v.line, f"%{p.team}%"]).fetchone()
+                        """SELECT event_key, start_time FROM odds_snapshots WHERE market=? AND line=?
+                           AND event_key LIKE ? ORDER BY ts DESC LIMIT 1""", [v.market, v.line, f"%{p.team}%"]).fetchone()
                     if not event_key:
                         continue
                     con.execute(
                         """INSERT INTO paper_trades (trade_id, flagged_at, strategy, league, event_key, market, period,
                                participant, selection_code, line, book, price_taken, fair_prob_at_bet, fair_source,
-                               edge, stake, notes)
-                           VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT DO NOTHING""",
+                               edge, stake, notes, start_time)
+                           VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT DO NOTHING""",
                         [tid, ch["detected_at"], "injury_latency", "nba", event_key[0], v.market, "game", p.player,
                          v.best_side, v.line, "retail", price, pm, "model:redistribution", v.model_edge, st.stake,
-                         f"{direction} {ch['player']}; book_stale={v.book_stale}"])
+                         f"{direction} {ch['player']}; book_stale={v.book_stale}", event_key[1]])
         aid = "ia_" + hashlib.sha1(ch["change_id"].encode()).hexdigest()[:16]
         con.execute("INSERT INTO injury_alerts VALUES (?,?,?,?,?,?,?) ON CONFLICT DO NOTHING",
                     [aid, ch["change_id"], dt.datetime.now(dt.UTC), ch["team_code"], ch["player"], direction,
@@ -244,8 +260,10 @@ def to_markdown(alerts: list[dict]) -> str:
     out = []
     for a in alerts:
         ch = a["change"]
+        live = a.get("actionable", True)  # alerts stored before the flag existed were picks
         out.append(f"**{ch['player']} ({ch['team_code']}): {ch['old_status']} → {ch['new_status']}** "
-                   f"(detected {ch['detected_at'][:16]}, {ch['source']}). Teammate projections (estimates):")
+                   f"(detected {ch['detected_at'][:16]}, {ch['source']}). Teammate projections (estimates"
+                   + ("):" if live else "; context only, injury_latency picks are retired):"))
         for t in a["teammates"]:
             d = t["delta"]
             out.append(f"- {t['player']}: Δmin {d['min']:+.1f}, Δpts {d['pts']:+.1f}, Δreb {d['reb']:+.1f}, "
@@ -259,5 +277,7 @@ def to_markdown(alerts: list[dict]) -> str:
                           + (f"/u{odds.decimal_to_american(v['book_under']):+.0f}" if v["book_under"] else "")
                           + (" (pre-news price)" if v["book_stale"] else ""))
                 edge = f"; model edge {v['model_edge']:+.1%} {v['best_side']}" if v["model_edge"] is not None else ""
+                if not live:
+                    edge = ""  # no pick: the model's edge is not shown as one
                 out.append(f"    - {v['market']} {v['line']:g}: model P(over) {v['model_p_over']:.2f}, {mk}{bk}{edge}")
     return "\n".join(out)

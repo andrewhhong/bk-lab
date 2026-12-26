@@ -165,7 +165,9 @@ def test_process_change_paper_trades_and_latency(con):
     con.execute(ni.DDL)
     ch = ni._change(con, NOW, "nba_report", dt.date(2026, 12, 2), "BBB@AAA", "AAA", "Xavier Star",
                     "Questionable", "Out", "Injury", "")
-    alerts = injury.process_changes(con, [ch], config.Config())
+    cfg = config.Config()
+    cfg.scan.enable_injury_latency = True  # retired by default (2026-12-25); this test covers the opt-in path
+    alerts = injury.process_changes(con, [ch], cfg)
     assert len(alerts) == 1 and alerts[0]["direction"] == "out"
     yan = next(t for t in alerts[0]["teammates"] if t["player"] == "Yan Wing")
     v = next(p for p in yan["props"] if p["line"] == 19.5)

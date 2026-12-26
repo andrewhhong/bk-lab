@@ -22,8 +22,8 @@ source of truth. This page explains it; if the two ever disagree, the schema win
 ## Sections
 | key | item | source in the lab |
 |---|---|---|
-| `suggestions` | `{id, league, game, startsAt?, market, selection, bookPrice, fairPrice, evPct, stake, strategy?, flaggedAt, status, goneAt?, tier?, reason?}` | every edge ≥ 2% EV in `paper_trades` from the edge scanner (`edge_scan`) and injury pipeline (`injury_latency`), last 24h, ranked by EV (see "Ranking and tiers") |
-| `boosts` | suggestion fields + `boostName`, `originalPrice?` | `bk boost` evaluations with EV > 0, last 24h. `bookPrice` is the boosted price, `originalPrice` the pre-boost price |
+| `suggestions` | `{id, league, game, startsAt?, market, selection, bookPrice, fairPrice, evPct, stake, strategy?, flaggedAt, status, goneAt?, tier?, reason?}` | every edge that clears its EV bar in `paper_trades` from the edge scanner (`edge_scan`), last 24h, ranked by EV (see "Ranking and tiers"); `injury_latency` and `kalshi_exact_pilot` rows only while those are switched on |
+| `boosts` | suggestion fields + `boostName`, `originalPrice?` | `bk boost` evaluations with EV at or above `scan.boost_min_edge` (3.25%), last 24h. `bookPrice` is the boosted price, `originalPrice` the pre-boost price |
 | `injuries` | `{id, league, player, team, oldStatus, newStatus, changedAt, props[]}`; prop = `{market, line?, bookPriceBefore?, bookPriceNow?, repriced}` | `injury_changes` (official NBA report + operator notes), last 24h. `props` lists affected props we hold retail prices for |
 | `clv` | `{strategy, n, avgClvPct, beatClosePct, updatedAt?, ciLowPct?, ciHighPct?, series?: [{date, avgClvPct, n}], kind?}` | one row per strategy **per kind**, never mixed (see "CLV kinds" below); headline sample excludes thin closes |
 | `notes` | `{id, title, verdict: keep\|cut\|testing, summary, date}` | `config/feed_notes.json` (strategy notes; edit there) |
@@ -57,19 +57,38 @@ Drill-down and chart fields (all optional; emitted only when the lab has real da
   last 120 days.
 
 ### Ranking and tiers
-`suggestions` lists **every** flagged edge at or above `scan.min_edge` (2% EV), not only the ones alerted to the operator.
-Alerts stay capped at `scan.max_alerts_per_day` (5) and still need the 2% bar; the feed is the full list. Order:
+`suggestions` lists **every** flagged edge that clears its EV bar, not only the ones alerted to the operator.
+Alerts stay capped at `scan.max_alerts_per_day` (5) and need the same bar; the feed is the full list. Order:
 live before gone, then `evPct` descending (at most 200 rows).
+
+The bar depends on the pick's class (`[scan]` in `config/lab.toml`,
+[details](status/2026-12-25-profitability-upgrades.md)): 2% for core straights, 1.5% for prop Unders on a sharp
+fair, 3.25% for prices above +120, 5% for prop Overs and team-total Unders. It is judged on the weakest of the
+consensus, power and multiplicative de-vig EVs, so `evPct` (the consensus EV) can sit above the bar on a row that
+is not an edge.
 
 `tier` is optional and **gated** by `feed.emit_tier` (default `false`, off until your consumer's schema copy accepts it).
 With it on:
-- every row carries `tier`: `edge` (EV ≥ 2%) or `watch`;
-- the **watchlist** is added: near-edges with `scan.watch_min_edge` ≤ EV < `scan.min_edge` (1–2%), `strategy`
-  `edge_watch`, listed after the live edges. Watch rows are context only: never alerted, and the lab doesn't
-  suggest betting them. They're paper-logged so CLV can show whether the 2% bar is in the right place
-  (`clv` row `edge_watch`, kind `paper`).
+- every row carries `tier`: `edge` (cleared its EV bar) or `watch`;
+- the **watchlist** is added: picks at or above `scan.watch_min_edge` (1%) that are not edges, `strategy`
+  `edge_watch`, listed after the live edges. That is the near-edges under their class bar, plus picks that reached
+  the bar and failed a rule: de-vig methods disagree, exchange-only fair (when `scan.edge_requires_sharp` is on),
+  paused scorer prop, injury news in the last 40 minutes, or deferred by the morning sweep. A held pick is a
+  `watch` row whatever its `evPct`. Watch rows are context only: never alerted, and the lab doesn't suggest
+  betting them. They're paper-logged so CLV can show whether the bars are in the right place (`clv` row
+  `edge_watch`, kind `paper`).
 
 With the flag off, no `tier` field is sent and watch rows are left out.
+
+Strategies that are switched off are left out of `suggestions`:
+- `injury_latency` picks are retired (`scan.enable_injury_latency`, default `false`). `injuries[]` still carries
+  the status changes;
+- while `kalshi_pilot.enabled` is true, Kalshi-exact pilot picks are listed with `strategy` `kalshi_exact_pilot`
+  (and `tier` `edge` when tiers are on); they are not counted against the daily alert cap. The pilot is off by
+  default.
+
+A row is written once per line and price, so a pick listed as an edge stays listed after a later scan holds it,
+until its price moves, the game starts or it ages out.
 
 ### CLV kinds
 | kind | sample | strategy names today |
